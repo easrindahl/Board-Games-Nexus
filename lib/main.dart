@@ -2,30 +2,101 @@ import 'package:flutter/material.dart';
 import 'package:team4_group_project/Backend/auth_gate.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
+import 'pages/home_page.dart';
+import 'pages/calendar_page.dart';
+import 'pages/account_page.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  // Force signout when app launches (don't want it to remember previous user)
+  await FirebaseAuth.instance.signOut();
+
   runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
-
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: 'Flutter App Placeholder',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        //!useMaterial3: true,
       ),
       routes: {
+        '/login': (context) => const AuthGate(clientId: '', signedIn: NavigationShell()),
+        '/app': (context) => const NavigationShell(),
+        '/home': (context) => const HomePage(),
+        '/calendar': (context) => const CalendarPage(),
+        '/account': (context) => const AccountPage(),
+
       },
       // main page launcher is protected by AuthGate which forces login
-      home: const AuthGate(clientId: '', signedIn: Scaffold(body: Center(child: Text('Signed In!')))),
+      home: const AuthGate(
+        clientId: '',
+        signedIn: NavigationShell(),
+      ),
     );
   }
 }
+
+class NavigationShell extends StatefulWidget {
+  const NavigationShell({super.key});
+
+  @override
+  State<NavigationShell> createState() => _NavigationShellState();
+}
+
+class _NavigationShellState extends State<NavigationShell> {
+  int _selectedIndex = 0;
+
+  static const List<Widget> _pages = <Widget>[
+    HomePage(),
+    CalendarPage(),
+    AccountPage(),
+  ];
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Team4 App'),
+      ),
+      body: _pages[_selectedIndex],
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _selectedIndex,
+        onTap: _onItemTapped,
+        items: const <BottomNavigationBarItem>[
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.calendar_month),
+            label: 'Calendar',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.account_circle),
+            label: 'Account',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Lightweight root wrapper to match the user's previous app's `AuthGate()` usage
+/// while keeping the existing `AuthGate` API (which requires a `signedIn` widget).
