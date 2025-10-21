@@ -14,6 +14,8 @@ Future<void> main() async {
   );
 
   // Force signout when app launches (don't want it to remember previous user)
+  // Wait for the initial auth state to be emitted so any restored user can be signed out
+  await FirebaseAuth.instance.authStateChanges().first;
   await FirebaseAuth.instance.signOut();
 
   runApp(const MyApp());
@@ -28,7 +30,6 @@ class MyApp extends StatelessWidget {
       title: 'Flutter App Placeholder',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        //!useMaterial3: true,
       ),
       routes: {
         '/login': (context) => const AuthGate(clientId: '', signedIn: NavigationShell()),

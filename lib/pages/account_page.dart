@@ -9,12 +9,15 @@ class AccountPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
+        //shows different title if not null
         title: Text(title ?? 'Account'),
         actions: [
           IconButton(
+            // option to sign out on account page
             tooltip: 'Sign out',
-            icon: const Icon(Icons.logout),
+            icon: const Icon(Icons.logout_sharp),
             onPressed: () async {
+              // go to login route after signout 
               await FirebaseAuth.instance.signOut();
               if (context.mounted) {
                 Navigator.of(context).pushNamedAndRemoveUntil('/login', (route) => false);
