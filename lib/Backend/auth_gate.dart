@@ -1,9 +1,12 @@
 import 'package:firebase_auth/firebase_auth.dart' hide EmailAuthProvider;
 import 'package:firebase_ui_auth/firebase_ui_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'UserServices.dart';
+import 'UserModel.dart';
 
-/// AuthGate shows [signedIn] when the user is authenticated.
-/// Otherwise it presents the Firebase UI sign-in screen.
+//I literally don't understand why vs code is forcing me to keep this comment or it errors
+// DON'T REMOVE THIS COMMENT || LOAD BEARING COMMENT
 class AuthGate extends StatelessWidget {
   const AuthGate({super.key, required this.clientId, required this.signedIn});
 
@@ -36,8 +39,24 @@ class AuthGate extends StatelessWidget {
                 ),
               );
             },
-            
           );
+        }
+
+        // creating user based on auth gate info
+        final user = snapshot.data;
+        if (user != null) {
+          final model = UserModel(
+            id: user.uid,
+            name: user.displayName ?? '',
+            email: user.email ?? '',
+            photoUrl: user.photoURL ?? '',
+          );
+
+          UserService.createUserIfNotExists(model, subcollections: {
+            'profile': {
+              'meta': {'createdAt': FieldValue.serverTimestamp()}
+            }
+          });
         }
 
         return signedIn;

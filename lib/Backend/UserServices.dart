@@ -1,0 +1,69 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'UserModel.dart';
+
+class UserService {
+  static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  
+  static Stream<UserModel?> get currentUser {
+    return FirebaseAuth.instance.authStateChanges().asyncMap((user) async {
+      if (user == null) return null;
+      try {
+        final doc = await _firestore.collection('Users').doc(user.uid).get();
+        return doc.exists ? UserModel.fromDocument(doc) : null;
+      } catch (e) {
+        print('Error getting user data: $e');
+        return null;
+      }
+    });
+  }
+
+  //I hate flutter and i hate this db batching system lol
+  static Future<void> createUser(UserModel user, {Map<String, Map<String, dynamic>>? subcollections}) async {
+    final docRef = _firestore.collection('Users').doc(user.id);
+    final batch = _firestore.batch();
+
+
+    final data = {
+      'id': user.id,
+      'name': user.name,
+      'email': user.email,
+      'bio': user.bio,
+      'photoUrl': user.photoUrl,
+      'phone': user.phone,
+      'createdAt': FieldValue.serverTimestamp(),
+    };
+
+    batch.set(docRef, data);
+
+    if (subcollections != null) {
+      subcollections.forEach((subColName, docs) {
+        final subCol = docRef.collection(subColName);
+        docs.forEach((docId, data) {
+          final subDoc = subCol.doc(docId);
+          batch.set(subDoc, data);
+        });
+      });
+    }
+
+    try {
+      await batch.commit();
+    } catch (e) {
+      print('Error creating user with subcollections: $e');
+      rethrow;
+    }
+  }
+//creates user if they aren't in the databse yet.
+  static Future<void> createUserIfNotExists(UserModel user, {Map<String, Map<String, dynamic>>? subcollections}) async {
+    final docRef = _firestore.collection('Users').doc(user.id);
+    try {
+      final snapshot = await docRef.get();
+      if (!snapshot.exists) {
+        await createUser(user, subcollections: subcollections);
+      }
+    } catch (e) {
+      print('Error in createUserIfNotExists: $e');
+      rethrow;
+    }
+  }
+}
