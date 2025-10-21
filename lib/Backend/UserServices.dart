@@ -23,7 +23,7 @@ class UserService {
     final docRef = _firestore.collection('Users').doc(user.id);
     final batch = _firestore.batch();
 
-
+//there's def a better way to seperatly push each value but this is what i got for now
     final data = {
       'id': user.id,
       'name': user.name,
@@ -32,20 +32,10 @@ class UserService {
       'photoUrl': user.photoUrl,
       'phone': user.phone,
       'createdAt': FieldValue.serverTimestamp(),
+      'tools': user.tools,
     };
 
     batch.set(docRef, data);
-
-    if (subcollections != null) {
-      subcollections.forEach((subColName, docs) {
-        final subCol = docRef.collection(subColName);
-        docs.forEach((docId, data) {
-          final subDoc = subCol.doc(docId);
-          batch.set(subDoc, data);
-        });
-      });
-    }
-
     try {
       await batch.commit();
     } catch (e) {
@@ -63,6 +53,18 @@ class UserService {
       }
     } catch (e) {
       print('Error in createUserIfNotExists: $e');
+      rethrow;
+    }
+  }
+
+  /// Update an existing user document. `fields` should contain the keys to update.
+  /// This performs a merge update so unspecified fields are preserved.
+  static Future<void> updateUser(String id, Map<String, dynamic> fields) async {
+    final docRef = _firestore.collection('Users').doc(id);
+    try {
+      await docRef.set(fields, SetOptions(merge: true));
+    } catch (e) {
+      print('Error updating user $id: $e');
       rethrow;
     }
   }

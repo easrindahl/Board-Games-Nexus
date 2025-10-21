@@ -11,6 +11,7 @@ class UserModel {
   String photoUrl;
   String phone;
   Timestamp? createdAt;
+  List<String>? tools;
 
   UserModel({
     required this.id,
@@ -19,6 +20,7 @@ class UserModel {
     this.bio = '',
     this.photoUrl = '',
     this.phone = '',
+    this.tools,
     this.createdAt,
   });
 
@@ -31,6 +33,7 @@ class UserModel {
       bio: data['bio'] ?? '',
       photoUrl: data['photoUrl'] ?? '',
       phone: data['phone'] ?? '',
+      tools: List<String>.from(data['tools'] ?? []),
       createdAt: data['createdAt'] as Timestamp?,
     );
   }
@@ -42,6 +45,7 @@ class UserModel {
       'bio': bio,
       'photoUrl': photoUrl,
       'phone': phone,
+      'tools': tools,
     };
 
     if (createdAt != null) {
@@ -50,4 +54,45 @@ class UserModel {
 
     return map;
   }
+  // Editable fields mutators
+  void changeName(String newName) {
+    name = newName;
+  }
+  void changeBio(String newBio) {
+    bio = newBio;
+  }
+  void changePhotoUrl(String newPhotoUrl) {
+    photoUrl = newPhotoUrl;
+  }
+  void changePhone(String newPhone) {
+    phone = newPhone; 
+  }
+  void addTools(String newTool) {
+    tools ??= [];
+    tools!.add(newTool);
+  }
+
+  // Accessors
+  String getName() {
+    return name;
+  } 
+  String getBio() {
+    return bio;
+  }
+  //not sure why u would want this but i guess it may be handy!
+  String getPhotoUrl() {
+    return photoUrl;
+  }
+  String getPhone() {
+    return phone;
+  }
+  List<String>? getTools() {
+    return tools;
+  }
+
+  String getToolsAsString() {
+    return tools?.join(', ') ?? '';
+  }
+  
+
 }
