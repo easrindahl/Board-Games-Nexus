@@ -1,6 +1,7 @@
 //models that contain class data and types for app.
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'EventModel.dart';
 
 class UserModel {
   String id;
@@ -11,7 +12,10 @@ class UserModel {
   String photoUrl;
   String phone;
   Timestamp? createdAt;
+  //I LOVE LISTS YAYYYYY (shouts out python lists)
   List<String>? tools;
+  List<String>? games;
+  List<Eventmodel>? events;
 
   UserModel({
     required this.id,
@@ -21,6 +25,8 @@ class UserModel {
     this.photoUrl = '',
     this.phone = '',
     this.tools,
+    this.games,
+    this.events,
     this.createdAt,
   });
 
@@ -34,6 +40,8 @@ class UserModel {
       photoUrl: data['photoUrl'] ?? '',
       phone: data['phone'] ?? '',
       tools: List<String>.from(data['tools'] ?? []),
+      games: List<String>.from(data['games'] ?? []),
+      //events parsing to be added later
       createdAt: data['createdAt'] as Timestamp?,
     );
   }
@@ -46,6 +54,8 @@ class UserModel {
       'photoUrl': photoUrl,
       'phone': phone,
       'tools': tools,
+      'games': games,
+      //events to be added later
     };
 
     if (createdAt != null) {
@@ -72,6 +82,11 @@ class UserModel {
     tools!.add(newTool);
   }
 
+  void addGames(String newGame) {
+    games ??= [];
+    games!.add(newGame);
+  }
+
   // Accessors
   String getName() {
     return name;
@@ -93,6 +108,7 @@ class UserModel {
   String getToolsAsString() {
     return tools?.join(', ') ?? '';
   }
-  
+
+
 
 }

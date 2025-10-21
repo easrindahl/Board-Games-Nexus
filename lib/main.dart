@@ -77,6 +77,8 @@ class _UserProfileSectionState extends State<UserProfileSection> {
   String _phone = '';
   String _photoUrl = '';
   List<String> _tools = [];
+  List<String> _games = [];
+
 
   bool _loading = false;
 
@@ -92,6 +94,7 @@ class _UserProfileSectionState extends State<UserProfileSection> {
         'phone': _phone,
         'photoUrl': _photoUrl,
         'tools': _tools,
+        'games': _games,
       });
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Profile saved')));
     } catch (e) {
@@ -100,7 +103,7 @@ class _UserProfileSectionState extends State<UserProfileSection> {
       setState(() => _loading = false);
     }
   }
-
+//AI DEVELOPED!!!! Sorry I just wanted to test out fields, saving, and model functions :)
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<UserModel?>(
@@ -130,6 +133,7 @@ class _UserProfileSectionState extends State<UserProfileSection> {
           _phone = user.phone;
           _photoUrl = user.photoUrl;
           _tools = user.tools ?? [];
+          _games = user.games ?? [];
         }
 
         return Card(
@@ -181,6 +185,15 @@ class _UserProfileSectionState extends State<UserProfileSection> {
                           : [];
                     },
                   ),
+                  TextFormField(
+                    initialValue: _games.join(', '),
+                    decoration: const InputDecoration(labelText: 'Games (comma separated)'),
+                    onSaved: (v) {
+                      _games = v != null && v.trim().isNotEmpty
+                          ? v.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList()
+                          : [];
+                    },
+                  ),
                   const SizedBox(height: 16),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
@@ -195,6 +208,7 @@ class _UserProfileSectionState extends State<UserProfileSection> {
                             _phone = user.phone;
                             _photoUrl = user.photoUrl;
                             _tools = user.tools ?? [];
+                            
                           });
                         },
                         child: const Text('Cancel'),
