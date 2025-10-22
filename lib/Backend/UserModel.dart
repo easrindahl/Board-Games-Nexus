@@ -15,7 +15,7 @@ class UserModel {
   //I LOVE LISTS YAYYYYY (shouts out python lists)
   List<String>? tools;
   List<String>? games;
-  List<Eventmodel>? events;
+  List<EventModel>? events;
 
   UserModel({
     required this.id,

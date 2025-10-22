@@ -4,6 +4,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'Backend/UserModel.dart';
 import 'Backend/UserServices.dart';
+import 'create_event_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -55,6 +56,10 @@ class UserHomePage extends StatelessWidget {
             UserProfileSection(),
           ],
         ),
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CreateEventPage())),
+        child: const Icon(Icons.add),
       ),
     );
   }
@@ -224,6 +229,7 @@ class _UserProfileSectionState extends State<UserProfileSection> {
               ),
             ),
           ),
+          
         );
       },
     );
