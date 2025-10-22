@@ -6,6 +6,9 @@ import 'pages/home_page.dart';
 import 'pages/calendar_page.dart';
 import 'pages/account_page.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:provider/provider.dart';
+import 'Backend/providers/auth_provider.dart';
+import 'Backend/providers/app_model.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,6 +18,8 @@ Future<void> main() async {
 
   // Force signout when app launches (don't want it to remember previous user)
   // Wait for the initial auth state to be emitted so any restored user can be signed out
+  //! this doesn't work for some reason when I close the app before disconnecting 
+  //! from terminal
   await FirebaseAuth.instance.authStateChanges().first;
   await FirebaseAuth.instance.signOut();
 
@@ -26,23 +31,34 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter App Placeholder',
+    return MultiProvider(
+      providers: [
+        // registers with multiProvider so they can be accessed anywhere 
+        // in the widget tree
+        ChangeNotifierProvider(create: (_) => AuthStateProvider()),
+        ChangeNotifierProvider(create: (_) => AppModel()),
+      ],
+      child: MaterialApp(
+        title: 'Flutter App Placeholder',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
       routes: {
+        // authGate should be the home page 
         '/login': (context) => const AuthGate(clientId: '', signedIn: NavigationShell()),
         '/app': (context) => const NavigationShell(),
         '/home': (context) => const HomePage(),
         '/calendar': (context) => const CalendarPage(),
         '/account': (context) => const AccountPage(),
+        //'/settings': (context) => const SettingsPage(),
 
       },
       // main page launcher is protected by AuthGate which forces login
-      home: const AuthGate(
+        // Wrap the home in AuthGate which will show the sign-in screen when needed
+        home: const AuthGate(
         clientId: '',
         signedIn: NavigationShell(),
+      ),
       ),
     );
   }
@@ -62,6 +78,7 @@ class _NavigationShellState extends State<NavigationShell> {
     HomePage(),
     CalendarPage(),
     AccountPage(),
+    //SettingsPage(),
   ];
 
   void _onItemTapped(int index) {
@@ -99,5 +116,3 @@ class _NavigationShellState extends State<NavigationShell> {
   }
 }
 
-/// Lightweight root wrapper to match the user's previous app's `AuthGate()` usage
-/// while keeping the existing `AuthGate` API (which requires a `signedIn` widget).
