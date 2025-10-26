@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:provider/provider.dart';
 
+import 'package:team4_group_project/providers/test_provider_1.dart';
+
 
 class test_view_1 extends StatefulWidget {
   const test_view_1({super.key, required this.title});
@@ -46,11 +48,11 @@ class test_view_1_state extends State<test_view_1> {
               ElevatedButton(
                 onPressed: () {
 
-                  String inputItem = _inputItemController.text;
+                  String input_data = _inputItemController.text;
 
-                  final stateoneProvider = context.read<test_provider_1>();
+                  final state_test_provider_1 = context.read<test_provider_1>();
 
-                  stateoneProvider.updateItem(inputItem);
+                  state_test_provider_1.update_data(input_data);
 
                 },
                 child: const Text('updated data'),
@@ -58,17 +60,19 @@ class test_view_1_state extends State<test_view_1> {
 
               SizedBox(height: 20),
 
-              const Text('data from provider/model 1: '),
+              const Text('test_data_1 from provider/model 1: '),
 
               Text(
-                provider_state.item,
+                provider_state.test_data_1,
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
 
               SizedBox(height: 20),
 
+              const Text('test_data_2 from provider/model 1: '),
+              
               Text(
-                provider_state.item2.toString(),
+                provider_state.test_data_2.toString(),
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
 

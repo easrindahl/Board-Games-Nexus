@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'package:flutter/services.dart';
 
-
+import 'package:team4_group_project/providers/test_provider_2.dart';
 
 
 class test_view_2 extends StatefulWidget {
@@ -52,11 +52,11 @@ class test_view_2_state extends State<test_view_2> {
                   ElevatedButton(
                     onPressed: () {
 
-                      String inputItem = _inputItemController.text;
+                      String input_data = _inputItemController.text;
 
                       final state_test_provider_2 = context.read<test_provider_2>();
 
-                      state_test_provider_2.computationButtonPressed(inputItem);
+                      state_test_provider_2.calculate(input_data);
 
                     },
 
@@ -67,22 +67,22 @@ class test_view_2_state extends State<test_view_2> {
                   SizedBox(height: 20),
 
                   const Text(
-                    'data from provider/model 2: ',
+                    'test_data_1 from provider/model 2: ',
                   ),
 
                   Text(
-                    provider_state.item,
+                    provider_state.test_data_1,
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
 
                   SizedBox(height: 20),
 
                   const Text(
-                    'data2 from provider/model 2: ',
+                    'test_data_2 from provider/model 2: ',
                   ),
 
                   Text(
-                    provider_state.item2.toString(),
+                    provider_state.test_data_2.toString(),
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
 
@@ -97,7 +97,7 @@ class test_view_2_state extends State<test_view_2> {
         ),
 
       ),
-      
+
     );
   }
 }

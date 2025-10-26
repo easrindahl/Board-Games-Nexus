@@ -6,9 +6,8 @@ import 'package:team4_group_project/views/test_view_route.dart';
 import 'package:team4_group_project/views/test_view_1.dart';
 import 'package:team4_group_project/views/test_view_2.dart';
 
-import 'package:team4_group_project/models/test_model_1.dart';
-import 'package:team4_group_project/models/test_model_2.dart';
-import 'package:team4_group_project/models/test_model_3.dart';
+import 'package:team4_group_project/providers/test_provider_1.dart';
+import 'package:team4_group_project/providers/test_provider_2.dart';
 
 
 void main() {
