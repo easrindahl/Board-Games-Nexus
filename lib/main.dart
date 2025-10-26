@@ -2,20 +2,17 @@ import 'package:flutter/material.dart';
 
 import 'package:provider/provider.dart';
 
-import 'package:team4_group_project/views/test_view.dart';
-
-import 'package:team4_group_project/models/test_model.dart';
-
-
 void main() {
-  runApp(
-    ChangeNotifierProvider(
+   runApp(
 
-      create: (context) => test_model(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => test_provider_1()),
+        ChangeNotifierProvider(create: (context) => test_provider_2()),
+      ],
       child: const MyApp(),
-
     ),
-  );
+  ); 
 }
 
 class MyApp extends StatelessWidget {
@@ -23,12 +20,20 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
     return MaterialApp(
-      title: "Flutter Demo",
+      title: 'Home Page',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        useMaterial3: true,
       ),
-      home: const test_view(title: "test 1"),
+
+      initialRoute: '/',
+      routes: {
+        '/': (context) => const test_view_1(),
+        '/test_view_2': (context) => const test_view_2(title: 'test view 2 (1)'),
+        '/test_view_3': (context) => const test_view_3(title: 'test view 3 (2)'),
+      },
     );
   }
-}
+} 
