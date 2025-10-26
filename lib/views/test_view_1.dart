@@ -55,7 +55,7 @@ class test_view_1_state extends State<test_view_1> {
                   state_test_provider_1.update_data(input_data);
 
                 },
-                child: const Text('updated data'),
+                child: const Text('do something'),
               ),
 
               SizedBox(height: 20),
@@ -70,7 +70,7 @@ class test_view_1_state extends State<test_view_1> {
               SizedBox(height: 20),
 
               const Text('test_data_2 from provider/model 1: '),
-              
+
               Text(
                 provider_state.test_data_2.toString(),
                 style: Theme.of(context).textTheme.headlineMedium,

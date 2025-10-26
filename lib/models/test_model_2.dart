@@ -10,7 +10,7 @@ class test_model_2
 
   void calculate(String input_from_provider, double input_from_view)
   {
-    _internal_data_1 = "$input_from_provider, processed by StateTwoModel";
+    _internal_data_1 = "$input_from_provider, data added by test model 2.";
 
     _internal_data_2 = input_from_view * 3.14159 + 77.0;
   }

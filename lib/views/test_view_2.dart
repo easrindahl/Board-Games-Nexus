@@ -37,13 +37,17 @@ class test_view_2_state extends State<test_view_2> {
 
             TextField(
               controller: _inputItemController,
+              decoration: InputDecoration(
+                labelText: "input data (num only): ",
+                border: OutlineInputBorder(),
+              ),
               keyboardType: TextInputType.number,
               inputFormatters: <TextInputFormatter>[
                 FilteringTextInputFormatter.digitsOnly,
               ],
             ),
 
-            SizedBox(height: 20),
+            SizedBox(height: 10),
 
             Consumer<test_provider_2>(
               builder: (context, provider_state, child) => Column(
@@ -64,7 +68,7 @@ class test_view_2_state extends State<test_view_2> {
 
                   ),
 
-                  SizedBox(height: 20),
+                  SizedBox(height: 10),
 
                   const Text(
                     'test_data_1 from provider/model 2: ',
@@ -75,7 +79,7 @@ class test_view_2_state extends State<test_view_2> {
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
 
-                  SizedBox(height: 20),
+                  SizedBox(height: 10),
 
                   const Text(
                     'test_data_2 from provider/model 2: ',

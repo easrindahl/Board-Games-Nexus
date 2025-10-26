@@ -15,7 +15,7 @@ class test_provider_2 extends ChangeNotifier {
 
   void calculate(String input) {
 
-    String calculation_concatenate = "added by test provider 2";
+    String calculation_concatenate = "data added by test provider 2";
 
     _test_model_2.calculate(calculation_concatenate, double.parse(input));
   
