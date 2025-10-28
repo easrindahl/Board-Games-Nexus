@@ -14,7 +14,7 @@ class AccountPage extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.settings),
             onPressed: () {
-              Navigator.pushNamed(context, '/accountSettings');
+              Navigator.pushNamed(context, '/settings');
             },
             tooltip: 'Account Settings',
           ),

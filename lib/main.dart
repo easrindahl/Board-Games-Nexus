@@ -6,7 +6,7 @@ import 'Backend/UserModel.dart';
 import 'Backend/UserServices.dart';
 import 'create_event_page.dart';
 import 'navigation_shell.dart';
-import 'account_settings_page.dart';
+import 'pages/settings_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,7 +27,7 @@ class MyApp extends StatelessWidget {
       ),
       routes: {
         '/createEvent': (context) => const CreateEventPage(),
-        '/accountSettings': (context) => const AccountSettingsPage(),
+        '/settings': (context) => const SettingsPage(),
       },
       home: AuthGate(clientId: '', signedIn: const NavigationShell()),
     );
