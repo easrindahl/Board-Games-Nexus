@@ -5,10 +5,21 @@ class SettingsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: Text(
-        'Settings Page (Placeholder)',
-        style: TextStyle(fontSize: 20),
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Settings'),
+        // leading BackButton will pop the current route and return to the previous page
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.of(context).pop(),
+          tooltip: 'Back',
+        ),
+      ),
+      body: const Center(
+        child: Text(
+          'Settings Page (Placeholder)',
+          style: TextStyle(fontSize: 20),
+        ),
       ),
     );
   }
