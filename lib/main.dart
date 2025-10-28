@@ -1,17 +1,26 @@
 import 'package:flutter/material.dart';
-import 'package:team4_group_project/Backend/auth_gate.dart';
+import 'package:team4_group_project/auth/auth_gate.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
-import 'Backend/UserModel.dart';
-import 'Backend/UserServices.dart';
+import 'package:team4_group_project/models/user_model.dart';
+import 'package:team4_group_project/services/user_service.dart';
 import 'create_event_page.dart';
 import 'navigation_shell.dart';
 import 'pages/settings_page.dart';
+import 'package:provider/provider.dart';
+import 'package:team4_group_project/viewmodels/home_viewmodel.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  runApp(const MyApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => HomeViewModel()),
+      ],
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:team4_group_project/Backend/UserModel.dart';
-import 'package:team4_group_project/Backend/UserServices.dart';
+import 'package:team4_group_project/models/user_model.dart';
+import 'package:team4_group_project/services/user_service.dart';
 
 class AccountPage extends StatelessWidget {
   const AccountPage({super.key});

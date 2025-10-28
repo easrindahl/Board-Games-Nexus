@@ -2,8 +2,8 @@ import 'package:firebase_auth/firebase_auth.dart' hide EmailAuthProvider;
 import 'package:firebase_ui_auth/firebase_ui_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'UserServices.dart';
-import 'UserModel.dart';
+import 'package:team4_group_project/services/user_service.dart';
+import 'package:team4_group_project/models/user_model.dart';
 
 //I literally don't understand why vs code is forcing me to keep this comment or it errors
 // DON'T REMOVE THIS COMMENT || LOAD BEARING COMMENT

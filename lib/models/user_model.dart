@@ -1,7 +1,7 @@
 //models that contain class data and types for app.
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'EventModel.dart';
+import 'package:team4_group_project/models/event_model.dart';
 
 class UserModel {
   String id;

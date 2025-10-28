@@ -2,9 +2,10 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-class EventModel {
+class PollModel {
   static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  String EventId;
+  String PollId;
+
   String Title;
   String EventDate;
   Timestamp? EventTime;
@@ -13,8 +14,9 @@ class EventModel {
   //will be List<Polls> when implimented
   List<String>? Polls;
 
-  EventModel({
-    required this.EventId,
+  PollModel({
+    required this.PollId,
+
     required this.Title,
     required this.EventDate,
     this.Description = '',
@@ -23,10 +25,11 @@ class EventModel {
     this.Polls,
   });
 
-  factory EventModel.fromDocument(DocumentSnapshot doc) {
+  factory PollModel.fromDocument(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
-    return EventModel(
-      EventId: doc.id,
+    return PollModel(
+      PollId: doc.id,
+
       Title: data['Title'] ?? '',
       EventDate: data['EventDate'] ?? '',
       Description: data['Description'] ?? '',
@@ -40,7 +43,8 @@ class EventModel {
 
   Map<String, dynamic> toMap() {
     final map = <String, dynamic>{
-      'EventId': EventId,
+      'PollId': PollId,
+
       'Title': Title,
       'EventDate': EventDate,
       'Description': Description,
@@ -57,15 +61,15 @@ class EventModel {
   }
 
 //create event function
-    
-   static Future<void> CreateEvent(String Title, String EventDate, String Description,
+    //to be implimented <3
+   static Future<void> CreatePoll(String Title, String EventDate, String Description,
       Timestamp EventTime, String EventLocation, List<String> Polls) async {
       final collectionRef = _firestore.collection('Events');
       final batch = _firestore.batch();
       // create a new doc reference so we can use the generated id
       final newDoc = collectionRef.doc();
       final data = {
-        'EventId': newDoc.id,
+        'PollId': newDoc.id,
         'Title': Title,
         'EventDate': EventDate,
         'Description': Description,

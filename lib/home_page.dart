@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:team4_group_project/create_event_page.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:provider/provider.dart';
+import 'package:team4_group_project/viewmodels/home_viewmodel.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -14,7 +15,8 @@ class HomePage extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.logout),
             onPressed: () {
-              FirebaseAuth.instance.signOut();
+              // delegate sign-out to the ViewModel
+              context.read<HomeViewModel>().signOut();
             },
             tooltip: 'Sign Out',
           ),
