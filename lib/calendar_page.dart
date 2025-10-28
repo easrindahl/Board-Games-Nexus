@@ -1,15 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:team4_group_project/views/calendar_view.dart';
 
 class CalendarPage extends StatelessWidget {
   const CalendarPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: Text(
-        'Calendar Page (placeholder)',
-        style: TextStyle(fontSize: 20),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const CalendarView();
 }

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:team4_group_project/home_page.dart';
-import 'package:team4_group_project/calendar_page.dart';
-import 'package:team4_group_project/account_page.dart';
+import 'package:team4_group_project/views/home_view.dart';
+import 'package:team4_group_project/views/calendar_view.dart';
+import 'package:team4_group_project/views/account_view.dart';
 
 class NavigationShell extends StatefulWidget {
   const NavigationShell({super.key});
@@ -14,9 +14,9 @@ class _NavigationShellState extends State<NavigationShell> {
   int _selectedIndex = 0;
 
   final List<Widget> _pages = [
-    const HomePage(),
-    const CalendarPage(),
-    const AccountPage(),
+    const HomeView(),
+    const CalendarView(),
+    const AccountView(),
   ];
 
   void _onItemTapped(int index) {
