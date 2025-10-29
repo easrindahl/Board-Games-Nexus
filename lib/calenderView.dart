@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:location/location.dart';
 
 /// CalendarView allows players to view a calendar with events fetched from Firestore.
 /// When a user selects a day, it shows all events happening on that date.
