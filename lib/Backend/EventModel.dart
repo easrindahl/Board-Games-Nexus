@@ -1,6 +1,7 @@
 //models that contain class data and types for app.
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'PollModel.dart';
 
 class EventModel {
   static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
@@ -11,7 +12,7 @@ class EventModel {
   String EventLocation;
   String Description;
   //will be List<Polls> when implimented
-  List<String>? Polls;
+  List<PollModel>? Polls;
 
   EventModel({
     required this.EventId,
@@ -32,7 +33,7 @@ class EventModel {
       Description: data['Description'] ?? '',
       EventLocation: data['EventLocation'] ?? '',
       //will be List<Polls> when implimented
-      Polls: List<String>.from(data['Polls'] ?? []),
+      Polls: List<PollModel>.from(data['Polls'] ?? {}),
       //events parsing to be added later
       EventTime: data['EventTime'] as Timestamp?,
     );
@@ -84,7 +85,26 @@ class EventModel {
       }
   }
 
-  // Editable fields mutators and getters comings soon... :)
+  getTitle() {
+    return Title;
+  }
+
+  getDescription() {
+    return Description;
+  }
+  getEventDate() {
+    return EventDate;
+  }
+  getEventTime() {
+    return EventTime;
+  }
+  getEventLocation() {
+    return EventLocation;
+  }
+  getPolls() {
+    return Polls;
+  }
+
     
 
 
