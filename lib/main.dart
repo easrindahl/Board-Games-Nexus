@@ -10,6 +10,7 @@ import 'package:team4_group_project/views/user_profile_view.dart';
 import 'package:provider/provider.dart';
 import 'package:team4_group_project/providers/app_providers.dart';
 
+<<<<<<< HEAD
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -19,6 +20,29 @@ Future<void> main() async {
       child: const MyApp(),
     ),
   );
+=======
+import 'package:provider/provider.dart';
+
+import 'package:team4_group_project/views/test_view_route.dart';
+import 'package:team4_group_project/views/test_view_1.dart';
+import 'package:team4_group_project/views/test_view_2.dart';
+
+import 'package:team4_group_project/providers/test_provider_1.dart';
+import 'package:team4_group_project/providers/test_provider_2.dart';
+
+
+void main() {
+   runApp(
+
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => test_provider_1()),
+        ChangeNotifierProvider(create: (context) => test_provider_2()),
+      ],
+      child: const MyApp(),
+    ),
+  ); 
+>>>>>>> tk_1
 }
 
 class MyApp extends StatelessWidget {
@@ -26,12 +50,14 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: 'home',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
+<<<<<<< HEAD
       routes: {
         '/createEvent': (context) => const CreateEventView(),
         '/settings': (context) => const SettingsView(),
@@ -57,3 +83,15 @@ class UserProfileSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const UserProfileSectionView();
 }
+=======
+
+      initialRoute: '/',
+      routes: {
+        '/': (context) => const test_view_route(),
+        '/test_view_1': (context) => const test_view_1(title: 'test view 1'),
+        '/test_view_2': (context) => const test_view_2(title: 'test view 2'),
+      },
+    );
+  }
+} 
+>>>>>>> tk_1
