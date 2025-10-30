@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:team4_group_project/services/user_service.dart';
 import 'package:team4_group_project/models/user_model.dart';
 
+//!The Magical Mystical Comment
 //I literally don't understand why vs code is forcing me to keep this comment or it errors
 // DON'T REMOVE THIS COMMENT || LOAD BEARING COMMENT
 class AuthGate extends StatelessWidget {
