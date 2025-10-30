@@ -11,7 +11,6 @@ class EventModel {
   Timestamp? EventTime;
   String EventLocation;
   String Description;
-  //will be List<Polls> when implimented
   List<PollModel>? Polls;
 
   EventModel({
@@ -49,11 +48,7 @@ class EventModel {
       'Polls': Polls,
       'EventTime': EventTime,
     };
-  /*
-    if (createdAt != null) {
-      map['createdAt'] = createdAt;
-    }
-*/
+
     return map;
   }
 
@@ -104,8 +99,5 @@ class EventModel {
   getPolls() {
     return Polls;
   }
-
-    
-
 
 }

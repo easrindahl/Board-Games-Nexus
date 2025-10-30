@@ -1,0 +1,91 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import 'Event_handler.dart';
+import 'PollModel.dart';
+import 'User_handler.dart';
+
+//this will be used to the front end to make requests to get class data via firestore
+class RemoteServices {
+  static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  getUserEvents(String userId) async {
+    List<EventModel> userEvents = [];
+    try {
+      QuerySnapshot querySnapshot = await _firestore
+          .collection('Events')
+          .where('attendees', arrayContains: userId)
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        userEvents.add(EventModel.fromDocument(doc));
+      }
+    } catch (e) {
+      print('Error fetching user events: $e');
+    }
+    return userEvents;
+  }
+
+  getEventPolls(String eventId) async {
+    List<PollModel> eventPolls = [];
+    try {
+      QuerySnapshot querySnapshot = await _firestore
+          .collection('Events')
+          .doc(eventId)
+          .collection('Polls')
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        eventPolls.add(PollModel.fromDocument(doc));
+      }
+    } catch (e) {
+      print('Error fetching event polls: $e');
+    }
+    return eventPolls;
+  }
+
+  getUserData(String userId) async {
+    UserModel? user;
+    try {
+      DocumentSnapshot doc =
+          await _firestore.collection('Users').doc(userId).get();
+
+      if (doc.exists) {
+        user = UserModel.fromDocument(doc);
+      }
+    } catch (e) {
+      print('Error fetching user data: $e');
+    }
+    return user;
+  }
+
+  getEventData(String eventId) async {
+    EventModel? event;
+    try {
+      DocumentSnapshot doc =
+          await _firestore.collection('Events').doc(eventId).get();
+
+      if (doc.exists) {
+        event = EventModel.fromDocument(doc);
+      }
+    } catch (e) {
+      print('Error fetching event data: $e');
+    }
+    return event;
+  }
+
+  getPollData(String pollId) async {
+    PollModel? poll;
+    try {
+      DocumentSnapshot doc =
+          await _firestore.collection('Polls').doc(pollId).get();
+
+      if (doc.exists) {
+        poll = PollModel.fromDocument(doc);
+      }
+    } catch (e) {
+      print('Error fetching poll data: $e');
+    }
+    return poll;
+  }
+
+}
