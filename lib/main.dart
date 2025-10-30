@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+<<<<<<< HEAD
 import 'package:team4_group_project/auth/auth_gate.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
@@ -19,6 +20,17 @@ Future<void> main() async {
       child: const MyApp(),
     ),
   );
+=======
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+import 'calenderView.dart';
+void main() async {
+WidgetsFlutterBinding.ensureInitialized();
+await Firebase.initializeApp(
+  options: DefaultFirebaseOptions.currentPlatform,
+);
+runApp(const MyApp());
+>>>>>>> George
 }
 
 class MyApp extends StatelessWidget {
@@ -32,11 +44,16 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
+<<<<<<< HEAD
       routes: {
         '/createEvent': (context) => const CreateEventView(),
         '/settings': (context) => const SettingsView(),
       },
       home: AuthGate(clientId: '', signedIn: const NavigationShell()),
+=======
+      home: const CalendarView(), // homepage view
+      //const MyHomePage(title: 'Flutter Demo Home Page'),
+>>>>>>> George
     );
   }
 }
@@ -49,6 +66,7 @@ class UserHomePage extends StatelessWidget {
     return const UserHomeView();
   }
 }
+<<<<<<< HEAD
 
 //see profile data for debugging lol
 class UserProfileSection extends StatelessWidget {
@@ -57,3 +75,6 @@ class UserProfileSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const UserProfileSectionView();
 }
+=======
+//
+>>>>>>> George
