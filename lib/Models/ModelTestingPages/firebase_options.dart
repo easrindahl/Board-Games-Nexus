@@ -85,9 +85,4 @@ class DefaultFirebaseOptions {
     storageBucket: 'finalproject-38566.firebasestorage.app',
     measurementId: 'G-C8KJEE3YLV',
   );
-<<<<<<< HEAD
 }
-=======
-
-}
->>>>>>> George

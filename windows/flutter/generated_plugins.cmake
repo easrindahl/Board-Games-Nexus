@@ -3,14 +3,10 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
-<<<<<<< HEAD
   app_links
   cloud_firestore
   desktop_webview_auth
   firebase_auth
-=======
-  cloud_firestore
->>>>>>> George
   firebase_core
 )
 

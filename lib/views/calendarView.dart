@@ -6,7 +6,9 @@ import 'package:location/location.dart';
 /// CalendarView allows players to view a calendar with events fetched from Firestore.
 /// When a user selects a day, it shows all events happening on that date.
 class CalendarView extends StatefulWidget {
-  const CalendarView({super.key});
+  final String title;
+  const CalendarView({super.key, required this.title});
+
 
   @override
   State<CalendarView> createState() => _CalendarViewState();

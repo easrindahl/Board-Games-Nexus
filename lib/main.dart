@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
-<<<<<<< HEAD
+/*import 'package:flutter/material.dart';
+>>>>>>> origin
 import 'package:team4_group_project/auth/auth_gate.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
@@ -20,7 +20,7 @@ Future<void> main() async {
       child: const MyApp(),
     ),
   );
-=======
+
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'calenderView.dart';
@@ -30,7 +30,32 @@ await Firebase.initializeApp(
   options: DefaultFirebaseOptions.currentPlatform,
 );
 runApp(const MyApp());
->>>>>>> George
+*/
+
+import 'package:flutter/material.dart';
+import 'package:team4_group_project/views/calendarView.dart';
+
+import 'package:provider/provider.dart';
+
+import 'package:team4_group_project/views/test_view_route.dart';
+import 'package:team4_group_project/views/test_view_1.dart';
+import 'package:team4_group_project/views/test_view_2.dart';
+
+import 'package:team4_group_project/providers/test_provider_1.dart';
+import 'package:team4_group_project/providers/test_provider_2.dart';
+
+
+void main() {
+   runApp(
+
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => test_provider_1()),
+        ChangeNotifierProvider(create: (context) => test_provider_2()),
+      ],
+      child: const MyApp(),
+    ),
+  ); 
 }
 
 class MyApp extends StatelessWidget {
@@ -38,22 +63,31 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: 'home',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
-<<<<<<< HEAD
+      initialRoute: '/',
+      routes: {
+        '/': (context) => const test_view_route(),
+        '/test_view_1': (context) => const test_view_1(title: 'test view 1'),
+        '/test_view_2': (context) => const test_view_2(title: 'test view 2'),
+        '/calendar': (context) => const CalendarView(title: 'Calendar'),
+        '/event': (context) => const CalendarView(title: 'Event'),
+      },
+    );
+  }
+} 
+    
+/*
       routes: {
         '/createEvent': (context) => const CreateEventView(),
         '/settings': (context) => const SettingsView(),
       },
       home: AuthGate(clientId: '', signedIn: const NavigationShell()),
-=======
-      home: const CalendarView(), // homepage view
-      //const MyHomePage(title: 'Flutter Demo Home Page'),
->>>>>>> George
     );
   }
 }
@@ -66,7 +100,7 @@ class UserHomePage extends StatelessWidget {
     return const UserHomeView();
   }
 }
-<<<<<<< HEAD
+
 
 //see profile data for debugging lol
 class UserProfileSection extends StatelessWidget {
@@ -75,6 +109,4 @@ class UserProfileSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const UserProfileSectionView();
 }
-=======
-//
->>>>>>> George
+*/
