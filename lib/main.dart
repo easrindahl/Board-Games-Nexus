@@ -36,7 +36,7 @@ class MyApp extends StatelessWidget {
         // tested with just a hot reload.
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       ),
-      home: const CalendarView(),
+      home: const CalendarView(), // homepage view
       //const MyHomePage(title: 'Flutter Demo Home Page'),
     );
   }
