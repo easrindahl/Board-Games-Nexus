@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'Backend/EventModel.dart';
+import '../Event_handler.dart';
 
 class CreateEventPage extends StatefulWidget {
   const CreateEventPage({super.key});
