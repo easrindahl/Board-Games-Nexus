@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+/*import 'package:flutter/material.dart';
 import 'package:team4_group_project/auth/auth_gate.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
@@ -10,7 +10,6 @@ import 'package:team4_group_project/views/user_profile_view.dart';
 import 'package:provider/provider.dart';
 import 'package:team4_group_project/providers/app_providers.dart';
 
-<<<<<<< HEAD
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -20,7 +19,10 @@ Future<void> main() async {
       child: const MyApp(),
     ),
   );
-=======
+*/
+
+import 'package:flutter/material.dart';
+
 import 'package:provider/provider.dart';
 
 import 'package:team4_group_project/views/test_view_route.dart';
@@ -42,7 +44,6 @@ void main() {
       child: const MyApp(),
     ),
   ); 
->>>>>>> tk_1
 }
 
 class MyApp extends StatelessWidget {
@@ -57,33 +58,6 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
-<<<<<<< HEAD
-      routes: {
-        '/createEvent': (context) => const CreateEventView(),
-        '/settings': (context) => const SettingsView(),
-      },
-      home: AuthGate(clientId: '', signedIn: const NavigationShell()),
-    );
-  }
-}
-
-class UserHomePage extends StatelessWidget {
-  const UserHomePage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const UserHomeView();
-  }
-}
-
-//see profile data for debugging lol
-class UserProfileSection extends StatelessWidget {
-  const UserProfileSection({super.key});
-
-  @override
-  Widget build(BuildContext context) => const UserProfileSectionView();
-}
-=======
 
       initialRoute: '/',
       routes: {
@@ -94,4 +68,35 @@ class UserProfileSection extends StatelessWidget {
     );
   }
 } 
->>>>>>> tk_1
+    
+/*
+      routes: {
+        '/createEvent': (context) => const CreateEventView(),
+        '/settings': (context) => const SettingsView(),
+      },
+      home: AuthGate(clientId: '', signedIn: const NavigationShell()),
+    );
+  }
+}
+*/
+/*
+class UserHomePage extends StatelessWidget {
+  const UserHomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const UserHomeView();
+  }
+}
+*/
+//see profile data for debugging lol
+/*class UserProfileSection extends StatelessWidget {
+  const UserProfileSection({super.key});
+
+  @override
+  Widget build(BuildContext context) => const UserProfileSectionView();
+}
+*/
+
+      
+
