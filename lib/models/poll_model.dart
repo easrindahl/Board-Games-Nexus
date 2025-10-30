@@ -2,80 +2,58 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+//I will refactor naming for stuff to make it uniform
+
 class PollModel {
   static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   String PollId;
-
-  String Title;
-  String EventDate;
-  Timestamp? EventTime;
-  String EventLocation;
-  String Description;
-  //will be List<Polls> when implimented
-  List<String>? Polls;
+  String PollName;
+  List<String> Options;
+  bool multipleChoices;
+  Map<String, String> votes;
 
   PollModel({
     required this.PollId,
-
-    required this.Title,
-    required this.EventDate,
-    this.Description = '',
-    this.EventTime,
-    this.EventLocation = '',
-    this.Polls,
+    required this.PollName,
+    required this.Options,
+    required this.multipleChoices,
+    required this.votes,
   });
+
 
   factory PollModel.fromDocument(DocumentSnapshot doc) {
     final data = doc.data() as Map<String, dynamic>;
     return PollModel(
       PollId: doc.id,
-
-      Title: data['Title'] ?? '',
-      EventDate: data['EventDate'] ?? '',
-      Description: data['Description'] ?? '',
-      EventLocation: data['EventLocation'] ?? '',
-      //will be List<Polls> when implimented
-      Polls: List<String>.from(data['Polls'] ?? []),
-      //events parsing to be added later
-      EventTime: data['EventTime'] as Timestamp?,
+      PollName: data['PollName'] ?? '',
+      Options: List<String>.from(data['Options'] ?? []),
+      multipleChoices: data['multipleChoices'] ?? false,
+      votes: Map<String, String>.from(data['votes'] ?? {}),
     );
   }
 
   Map<String, dynamic> toMap() {
     final map = <String, dynamic>{
       'PollId': PollId,
-
-      'Title': Title,
-      'EventDate': EventDate,
-      'Description': Description,
-      'EventLocation': EventLocation,
-      'Polls': Polls,
-      'EventTime': EventTime,
+      'PollName': PollName,
+      'Options': Options,
+      'multipleChoices': multipleChoices,
+      'votes': votes,
     };
-  /*
-    if (createdAt != null) {
-      map['createdAt'] = createdAt;
-    }
-*/
     return map;
   }
 
-//create event function
-    //to be implimented <3
-   static Future<void> CreatePoll(String Title, String EventDate, String Description,
-      Timestamp EventTime, String EventLocation, List<String> Polls) async {
+   static Future<void> CreatePoll(String PollId, String PollName,  bool multipleChoices, List<String> Options) async {
       final collectionRef = _firestore.collection('Events');
       final batch = _firestore.batch();
       // create a new doc reference so we can use the generated id
       final newDoc = collectionRef.doc();
       final data = {
         'PollId': newDoc.id,
-        'Title': Title,
-        'EventDate': EventDate,
-        'Description': Description,
-        'EventTime': EventTime,
-        'EventLocation': EventLocation,
-        'Polls': Polls,
+        'PollName': PollName,
+        'Options': Options,
+        'multipleChoices': multipleChoices,
+        'Votes': {},
         'createdAt': FieldValue.serverTimestamp(),
       };
 
@@ -88,7 +66,51 @@ class PollModel {
       }
   }
 
-  // Editable fields mutators and getters comings soon... :)
+  getPollId() {
+    return PollId;
+  }
+  getPollName() {
+    return PollName;
+  }
+  getOptions() {
+    return Options;
+  }
+  getMultipleChoices() {
+    return multipleChoices;
+  }
+  getVotes() {
+    return votes;
+  }
+  
+   //yayyy big function hurray!
+  addVote(String UserId, String Option) async {
+    votes[UserId] = Option;
+    try {
+      //just a safty check, ui should handle verification based on selected vote
+      if (Options.contains(Option) == false){
+        throw Exception('Invalid option selected');
+      }else{
+      await _firestore.collection('Polls').doc(PollId).update({'votes': votes});}
+    } catch (e) {
+      print('Error adding vote: $e');
+      rethrow;
+    }
+     
+  }
+
+  getVoteCounts() {
+
+    Map<String, int> voteCounts = {};
+    for (var option in Options) {
+      voteCounts[option] = 0;
+    }
+    votes.forEach((userId, option) {
+      if (voteCounts.containsKey(option)) {
+        voteCounts[option] = voteCounts[option]! + 1;
+      }
+    });
+    return voteCounts;
+  }
     
 
 
