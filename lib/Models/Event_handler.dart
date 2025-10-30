@@ -1,7 +1,7 @@
 //models that contain class data and types for app.
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'PollModel.dart';
+import 'poll_model.dart';
 
 class EventModel {
   static final FirebaseFirestore _firestore = FirebaseFirestore.instance;

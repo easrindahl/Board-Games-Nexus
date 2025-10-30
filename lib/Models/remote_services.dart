@@ -1,8 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
-import 'Event_handler.dart';
-import 'PollModel.dart';
-import 'User_handler.dart';
+import 'event_handler.dart';
+import 'poll_model.dart';
+import 'user_handler.dart';
 
 //this will be used to the front end to make requests to get class data via firestore
 class RemoteServices {

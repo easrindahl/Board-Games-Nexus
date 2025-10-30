@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:team4_group_project/models/auth_gate.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
-import '../User_handler.dart';
+import '../user_handler.dart';
 //import 'Models/UserServices.dart';
 import 'create_event_page.dart';
 
