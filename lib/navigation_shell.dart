@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:team4_group_project/views/home_view.dart';
-import 'package:team4_group_project/views/calendar_view.dart';
+import 'package:team4_group_project/views/calendarView.dart';
 import 'package:team4_group_project/views/account_view.dart';
 
 class NavigationShell extends StatefulWidget {
@@ -15,7 +15,7 @@ class _NavigationShellState extends State<NavigationShell> {
 
   final List<Widget> _pages = [
     const HomeView(),
-    const CalendarView(),
+    const CalendarView(title: 'Calendar'),
     const AccountView(),
   ];
 

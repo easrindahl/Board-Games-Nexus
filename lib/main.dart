@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:team4_group_project/auth/auth_gate.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
-import 'package:team4_group_project/views/create_event_view.dart';
+import 'package:team4_group_project/views/event_view.dart';
 import 'navigation_shell.dart';
 import 'package:team4_group_project/views/settings_view.dart';
 import 'package:team4_group_project/views/user_home_view.dart';
@@ -33,7 +33,7 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
       ),
       routes: {
-        '/createEvent': (context) => const CreateEventView(),
+  '/createEvent': (context) => const EventView(title: 'Create Event'),
         '/settings': (context) => const SettingsView(),
       },
       home: AuthGate(clientId: '', signedIn: const NavigationShell()),

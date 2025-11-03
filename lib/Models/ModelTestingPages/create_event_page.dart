@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:team4_group_project/models/event_model.dart';
+import '../event_handler.dart';
 
-class CreateEventView extends StatefulWidget {
-  const CreateEventView({super.key});
+class CreateEventPage extends StatefulWidget {
+  const CreateEventPage({super.key});
 
   @override
-  State<CreateEventView> createState() => _CreateEventViewState();
+  State<CreateEventPage> createState() => _CreateEventPageState();
 }
 
-class _CreateEventViewState extends State<CreateEventView> {
+class _CreateEventPageState extends State<CreateEventPage> {
   final _formKey = GlobalKey<FormState>();
   String _title = '';
   String _date = ''; // simple date string for now
