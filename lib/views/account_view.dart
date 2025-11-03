@@ -58,13 +58,6 @@ class AccountView extends StatelessWidget {
                   'Name: ${user.name}',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
-                if (user.bio.isNotEmpty) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    'Bio: ${user.bio}',
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                ],
                 if (user.phone.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Text(
@@ -72,6 +65,14 @@ class AccountView extends StatelessWidget {
                     style: Theme.of(context).textTheme.bodyLarge,
                   ),
                 ],
+                if (user.bio.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    'Bio: ${user.bio}',
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                ],
+
                 if (user.tools != null && user.tools!.isNotEmpty) ...[
                   const SizedBox(height: 16),
                   Text(
