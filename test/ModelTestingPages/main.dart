@@ -2,21 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:team4_group_project/models/auth_gate.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
-import '../user_handler.dart';
+import '../../lib/models/user_handler.dart';
 //import 'Models/UserServices.dart';
 import 'create_event_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
-
 
   @override
   Widget build(BuildContext context) {
@@ -26,10 +23,7 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
-      home: const AuthGate(
-        clientId: '', 
-        signedIn: UserHomePage(),
-      ),
+      home: const AuthGate(clientId: '', signedIn: UserHomePage()),
     );
   }
 }
@@ -58,12 +52,15 @@ class UserHomePage extends StatelessWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CreateEventPage())),
+        onPressed: () => Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => const CreateEventPage())),
         child: const Icon(Icons.add),
       ),
     );
   }
 }
+
 //see profile data for debugging lol
 class UserProfileSection extends StatefulWidget {
   const UserProfileSection({super.key});
@@ -84,7 +81,6 @@ class _UserProfileSectionState extends State<UserProfileSection> {
   List<String> _tools = [];
   List<String> _games = [];
 
-
   bool _loading = false;
 
   void _save() async {
@@ -101,14 +97,19 @@ class _UserProfileSectionState extends State<UserProfileSection> {
         'tools': _tools,
         'games': _games,
       });
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Profile saved')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Profile saved')));
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error saving profile: $e')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error saving profile: $e')));
     } finally {
       setState(() => _loading = false);
     }
   }
-//AI DEVELOPED!!!! Sorry I just wanted to test out fields, saving, and model functions :)
+
+  //AI DEVELOPED!!!! Sorry I just wanted to test out fields, saving, and model functions :)
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<UserModel?>(
@@ -152,15 +153,21 @@ class _UserProfileSectionState extends State<UserProfileSection> {
                 children: [
                   CircleAvatar(
                     radius: 36,
-                    backgroundImage: _photoUrl.isNotEmpty ? NetworkImage(_photoUrl) : null,
-                    child: _photoUrl.isEmpty ? Text(_name.isNotEmpty ? _name[0].toUpperCase() : 'U') : null,
+                    backgroundImage: _photoUrl.isNotEmpty
+                        ? NetworkImage(_photoUrl)
+                        : null,
+                    child: _photoUrl.isEmpty
+                        ? Text(_name.isNotEmpty ? _name[0].toUpperCase() : 'U')
+                        : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     initialValue: _name,
                     decoration: const InputDecoration(labelText: 'Name'),
                     onSaved: (v) => _name = v?.trim() ?? '',
-                    validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter your name' : null,
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'Please enter your name'
+                        : null,
                   ),
                   const SizedBox(height: 8),
                   TextFormField(
@@ -183,19 +190,31 @@ class _UserProfileSectionState extends State<UserProfileSection> {
                   const SizedBox(height: 8),
                   TextFormField(
                     initialValue: _tools.join(', '),
-                    decoration: const InputDecoration(labelText: 'Tools (comma separated)'),
+                    decoration: const InputDecoration(
+                      labelText: 'Tools (comma separated)',
+                    ),
                     onSaved: (v) {
                       _tools = v != null && v.trim().isNotEmpty
-                          ? v.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList()
+                          ? v
+                                .split(',')
+                                .map((e) => e.trim())
+                                .where((e) => e.isNotEmpty)
+                                .toList()
                           : [];
                     },
                   ),
                   TextFormField(
                     initialValue: _games.join(', '),
-                    decoration: const InputDecoration(labelText: 'Games (comma separated)'),
+                    decoration: const InputDecoration(
+                      labelText: 'Games (comma separated)',
+                    ),
                     onSaved: (v) {
                       _games = v != null && v.trim().isNotEmpty
-                          ? v.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList()
+                          ? v
+                                .split(',')
+                                .map((e) => e.trim())
+                                .where((e) => e.isNotEmpty)
+                                .toList()
                           : [];
                     },
                   ),
@@ -204,24 +223,33 @@ class _UserProfileSectionState extends State<UserProfileSection> {
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
                       TextButton(
-                        onPressed: _loading ? null : () {
-                          // reset form values to current user
-                          setState(() {
-                            _id = user.id;
-                            _name = user.name;
-                            _bio = user.bio;
-                            _phone = user.phone;
-                            _photoUrl = user.photoUrl;
-                            _tools = user.tools ?? [];
-                            
-                          });
-                        },
+                        onPressed: _loading
+                            ? null
+                            : () {
+                                // reset form values to current user
+                                setState(() {
+                                  _id = user.id;
+                                  _name = user.name;
+                                  _bio = user.bio;
+                                  _phone = user.phone;
+                                  _photoUrl = user.photoUrl;
+                                  _tools = user.tools ?? [];
+                                });
+                              },
                         child: const Text('Cancel'),
                       ),
                       const SizedBox(width: 8),
                       ElevatedButton(
                         onPressed: _loading ? null : _save,
-                        child: _loading ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('Save'),
+                        child: _loading
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Text('Save'),
                       ),
                     ],
                   ),
@@ -229,7 +257,6 @@ class _UserProfileSectionState extends State<UserProfileSection> {
               ),
             ),
           ),
-          
         );
       },
     );

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:team4_group_project/models/user_model.dart';
-import 'package:team4_group_project/services/user_service.dart';
+import 'package:team4_group_project/models/user_handler.dart';
+import 'package:team4_group_project/models/user_service.dart';
 
 class AccountView extends StatelessWidget {
   const AccountView({super.key});
@@ -81,7 +81,9 @@ class AccountView extends StatelessWidget {
                   const SizedBox(height: 4),
                   Wrap(
                     spacing: 8,
-                    children: user.tools!.map((tool) => Chip(label: Text(tool))).toList(),
+                    children: user.tools!
+                        .map((tool) => Chip(label: Text(tool)))
+                        .toList(),
                   ),
                 ],
                 if (user.games != null && user.games!.isNotEmpty) ...[
@@ -93,7 +95,9 @@ class AccountView extends StatelessWidget {
                   const SizedBox(height: 4),
                   Wrap(
                     spacing: 8,
-                    children: user.games!.map((game) => Chip(label: Text(game))).toList(),
+                    children: user.games!
+                        .map((game) => Chip(label: Text(game)))
+                        .toList(),
                   ),
                 ],
               ],

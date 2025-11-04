@@ -3,7 +3,7 @@ import 'package:firebase_ui_auth/firebase_ui_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 //import 'UserServices.dart';
-import 'user_handler.dart';
+import '../models/user_handler.dart';
 
 //I literally don't understand why vs code is forcing me to keep this comment or it errors
 // DON'T REMOVE THIS COMMENT || LOAD BEARING COMMENT
@@ -52,11 +52,14 @@ class AuthGate extends StatelessWidget {
             photoUrl: user.photoURL ?? '',
           );
 
-          UserService.createUserIfNotExists(model, subcollections: {
-            'profile': {
-              'meta': {'createdAt': FieldValue.serverTimestamp()}
-            }
-          });
+          UserService.createUserIfNotExists(
+            model,
+            subcollections: {
+              'profile': {
+                'meta': {'createdAt': FieldValue.serverTimestamp()},
+              },
+            },
+          );
         }
 
         return signedIn;

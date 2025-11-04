@@ -1,10 +1,10 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:team4_group_project/models/user_model.dart';
+import 'package:team4_group_project/models/user_handler.dart';
 
 class UserService {
   static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  
+
   static Stream<UserModel?> get currentUser {
     return FirebaseAuth.instance.authStateChanges().asyncMap((user) async {
       if (user == null) return null;
@@ -19,11 +19,14 @@ class UserService {
   }
 
   //I hate flutter and i hate this db batching system lol
-  static Future<void> createUser(UserModel user, {Map<String, Map<String, dynamic>>? subcollections}) async {
+  static Future<void> createUser(
+    UserModel user, {
+    Map<String, Map<String, dynamic>>? subcollections,
+  }) async {
     final docRef = _firestore.collection('Users').doc(user.id);
     final batch = _firestore.batch();
 
-//there's def a better way to seperatly push each value but this is what i got for now
+    //there's def a better way to seperatly push each value but this is what i got for now
     final data = {
       'id': user.id,
       'name': user.name,
@@ -43,8 +46,12 @@ class UserService {
       rethrow;
     }
   }
-//creates user if they aren't in the databse yet.
-  static Future<void> createUserIfNotExists(UserModel user, {Map<String, Map<String, dynamic>>? subcollections}) async {
+
+  //creates user if they aren't in the databse yet.
+  static Future<void> createUserIfNotExists(
+    UserModel user, {
+    Map<String, Map<String, dynamic>>? subcollections,
+  }) async {
     final docRef = _firestore.collection('Users').doc(user.id);
     try {
       final snapshot = await docRef.get();

@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'event_handler.dart';
-import 'poll_model.dart';
+import 'poll_handler.dart';
 import 'user_handler.dart';
 
 //this will be used to the front end to make requests to get class data via firestore
@@ -46,8 +46,10 @@ class RemoteServices {
   getUserData(String userId) async {
     UserModel? user;
     try {
-      DocumentSnapshot doc =
-          await _firestore.collection('Users').doc(userId).get();
+      DocumentSnapshot doc = await _firestore
+          .collection('Users')
+          .doc(userId)
+          .get();
 
       if (doc.exists) {
         user = UserModel.fromDocument(doc);
@@ -61,8 +63,10 @@ class RemoteServices {
   getEventData(String eventId) async {
     EventModel? event;
     try {
-      DocumentSnapshot doc =
-          await _firestore.collection('Events').doc(eventId).get();
+      DocumentSnapshot doc = await _firestore
+          .collection('Events')
+          .doc(eventId)
+          .get();
 
       if (doc.exists) {
         event = EventModel.fromDocument(doc);
@@ -76,8 +80,10 @@ class RemoteServices {
   getPollData(String pollId) async {
     PollModel? poll;
     try {
-      DocumentSnapshot doc =
-          await _firestore.collection('Polls').doc(pollId).get();
+      DocumentSnapshot doc = await _firestore
+          .collection('Polls')
+          .doc(pollId)
+          .get();
 
       if (doc.exists) {
         poll = PollModel.fromDocument(doc);
@@ -87,5 +93,4 @@ class RemoteServices {
     }
     return poll;
   }
-
 }

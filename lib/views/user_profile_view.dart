@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:team4_group_project/models/user_model.dart';
-import 'package:team4_group_project/services/user_service.dart';
+import 'package:team4_group_project/models/user_handler.dart';
+import 'package:team4_group_project/models/user_service.dart';
 
 class UserProfileSectionView extends StatefulWidget {
   const UserProfileSectionView({super.key});
@@ -37,11 +37,15 @@ class _UserProfileSectionViewState extends State<UserProfileSectionView> {
         'games': _games,
       });
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Profile saved')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Profile saved')));
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error saving profile: $e')));
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error saving profile: $e')));
       }
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -90,35 +94,69 @@ class _UserProfileSectionViewState extends State<UserProfileSectionView> {
                 children: [
                   CircleAvatar(
                     radius: 36,
-                    backgroundImage: _photoUrl.isNotEmpty ? NetworkImage(_photoUrl) : null,
-                    child: _photoUrl.isEmpty ? Text(_name.isNotEmpty ? _name[0].toUpperCase() : 'U') : null,
+                    backgroundImage: _photoUrl.isNotEmpty
+                        ? NetworkImage(_photoUrl)
+                        : null,
+                    child: _photoUrl.isEmpty
+                        ? Text(_name.isNotEmpty ? _name[0].toUpperCase() : 'U')
+                        : null,
                   ),
                   const SizedBox(height: 12),
                   TextFormField(
                     initialValue: _name,
                     decoration: const InputDecoration(labelText: 'Name'),
                     onSaved: (v) => _name = v?.trim() ?? '',
-                    validator: (v) => (v == null || v.trim().isEmpty) ? 'Please enter your name' : null,
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'Please enter your name'
+                        : null,
                   ),
                   const SizedBox(height: 8),
-                  TextFormField(initialValue: _bio, decoration: const InputDecoration(labelText: 'Bio'), onSaved: (v) => _bio = v?.trim() ?? ''),
+                  TextFormField(
+                    initialValue: _bio,
+                    decoration: const InputDecoration(labelText: 'Bio'),
+                    onSaved: (v) => _bio = v?.trim() ?? '',
+                  ),
                   const SizedBox(height: 8),
-                  TextFormField(initialValue: _phone, decoration: const InputDecoration(labelText: 'Phone'), onSaved: (v) => _phone = v?.trim() ?? ''),
+                  TextFormField(
+                    initialValue: _phone,
+                    decoration: const InputDecoration(labelText: 'Phone'),
+                    onSaved: (v) => _phone = v?.trim() ?? '',
+                  ),
                   const SizedBox(height: 8),
-                  TextFormField(initialValue: _photoUrl, decoration: const InputDecoration(labelText: 'Photo URL'), onSaved: (v) => _photoUrl = v?.trim() ?? ''),
+                  TextFormField(
+                    initialValue: _photoUrl,
+                    decoration: const InputDecoration(labelText: 'Photo URL'),
+                    onSaved: (v) => _photoUrl = v?.trim() ?? '',
+                  ),
                   const SizedBox(height: 8),
                   TextFormField(
                     initialValue: _tools.join(', '),
-                    decoration: const InputDecoration(labelText: 'Tools (comma separated)'),
+                    decoration: const InputDecoration(
+                      labelText: 'Tools (comma separated)',
+                    ),
                     onSaved: (v) {
-                      _tools = v != null && v.trim().isNotEmpty ? v.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList() : [];
+                      _tools = v != null && v.trim().isNotEmpty
+                          ? v
+                                .split(',')
+                                .map((e) => e.trim())
+                                .where((e) => e.isNotEmpty)
+                                .toList()
+                          : [];
                     },
                   ),
                   TextFormField(
                     initialValue: _games.join(', '),
-                    decoration: const InputDecoration(labelText: 'Games (comma separated)'),
+                    decoration: const InputDecoration(
+                      labelText: 'Games (comma separated)',
+                    ),
                     onSaved: (v) {
-                      _games = v != null && v.trim().isNotEmpty ? v.split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList() : [];
+                      _games = v != null && v.trim().isNotEmpty
+                          ? v
+                                .split(',')
+                                .map((e) => e.trim())
+                                .where((e) => e.isNotEmpty)
+                                .toList()
+                          : [];
                     },
                   ),
                   const SizedBox(height: 16),
@@ -144,7 +182,13 @@ class _UserProfileSectionViewState extends State<UserProfileSectionView> {
                       ElevatedButton(
                         onPressed: _loading ? null : _save,
                         child: _loading
-                            ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                ),
+                              )
                             : const Text('Save'),
                       ),
                     ],

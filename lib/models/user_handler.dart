@@ -65,19 +65,24 @@ class UserModel {
 
     return map;
   }
+
   // Editable fields mutators
   void changeName(String newName) {
     name = newName;
   }
+
   void changeBio(String newBio) {
     bio = newBio;
   }
+
   void changePhotoUrl(String newPhotoUrl) {
     photoUrl = newPhotoUrl;
   }
+
   void changePhone(String newPhone) {
-    phone = newPhone; 
+    phone = newPhone;
   }
+
   void addTools(String newTool) {
     tools ??= [];
     tools!.add(newTool);
@@ -91,17 +96,21 @@ class UserModel {
   // Accessors
   String getName() {
     return name;
-  } 
+  }
+
   String getBio() {
     return bio;
   }
+
   //not sure why u would want this but i guess it may be handy!
   String getPhotoUrl() {
     return photoUrl;
   }
+
   String getPhone() {
     return phone;
   }
+
   List<String>? getTools() {
     return tools;
   }
@@ -109,14 +118,11 @@ class UserModel {
   String getToolsAsString() {
     return tools?.join(', ') ?? '';
   }
-
-
-
 }
 
 class UserService {
   static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  
+
   static Stream<UserModel?> get currentUser {
     return FirebaseAuth.instance.authStateChanges().asyncMap((user) async {
       if (user == null) return null;
@@ -131,11 +137,14 @@ class UserService {
   }
 
   //I hate flutter and i hate this db batching system lol
-  static Future<void> createUser(UserModel user, {Map<String, Map<String, dynamic>>? subcollections}) async {
+  static Future<void> createUser(
+    UserModel user, {
+    Map<String, Map<String, dynamic>>? subcollections,
+  }) async {
     final docRef = _firestore.collection('Users').doc(user.id);
     final batch = _firestore.batch();
 
-//there's def a better way to seperatly push each value but this is what i got for now
+    //there's def a better way to seperatly push each value but this is what i got for now
     final data = {
       'id': user.id,
       'name': user.name,
@@ -155,8 +164,12 @@ class UserService {
       rethrow;
     }
   }
-//creates user if they aren't in the databse yet.
-  static Future<void> createUserIfNotExists(UserModel user, {Map<String, Map<String, dynamic>>? subcollections}) async {
+
+  //creates user if they aren't in the databse yet.
+  static Future<void> createUserIfNotExists(
+    UserModel user, {
+    Map<String, Map<String, dynamic>>? subcollections,
+  }) async {
     final docRef = _firestore.collection('Users').doc(user.id);
     try {
       final snapshot = await docRef.get();

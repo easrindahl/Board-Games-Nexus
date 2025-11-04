@@ -37,17 +37,15 @@ import 'package:team4_group_project/views/calendarView.dart';
 
 import 'package:provider/provider.dart';
 
-import 'package:team4_group_project/views/test_view_route.dart';
-import 'package:team4_group_project/views/test_view_1.dart';
-import 'package:team4_group_project/views/test_view_2.dart';
+import '../test/test_view_route.dart';
+import '../test/test_view_1.dart';
+import '../test/test_view_2.dart';
 
-import 'package:team4_group_project/providers/test_provider_1.dart';
-import 'package:team4_group_project/providers/test_provider_2.dart';
-
+import '../test/test_provider_1.dart';
+import '../test/test_provider_2.dart';
 
 void main() {
-   runApp(
-
+  runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (context) => test_provider_1()),
@@ -55,7 +53,7 @@ void main() {
       ],
       child: const MyApp(),
     ),
-  ); 
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -63,7 +61,6 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-
     return MaterialApp(
       title: 'home',
       theme: ThemeData(

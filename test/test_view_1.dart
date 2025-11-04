@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:provider/provider.dart';
 
-import 'package:team4_group_project/providers/test_provider_1.dart';
-
+import 'test_provider_1.dart';
 
 class test_view_1 extends StatefulWidget {
   const test_view_1({super.key, required this.title});
@@ -15,26 +14,21 @@ class test_view_1 extends StatefulWidget {
 }
 
 class test_view_1_state extends State<test_view_1> {
-
   final TextEditingController _inputItemController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
     return Consumer<test_provider_1>(
-
       builder: (context, provider_state, child) => Scaffold(
-
         appBar: AppBar(
           backgroundColor: Theme.of(context).colorScheme.inversePrimary,
           title: Text(widget.title),
         ),
 
         body: Center(
-
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-
               TextField(
                 controller: _inputItemController,
                 decoration: InputDecoration(
@@ -47,13 +41,11 @@ class test_view_1_state extends State<test_view_1> {
 
               ElevatedButton(
                 onPressed: () {
-
                   String input_data = _inputItemController.text;
 
                   final state_test_provider_1 = context.read<test_provider_1>();
 
                   state_test_provider_1.update_data(input_data);
-
                 },
                 child: const Text('do something'),
               ),
@@ -75,14 +67,10 @@ class test_view_1_state extends State<test_view_1> {
                 provider_state.test_data_2.toString(),
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
-
             ],
           ),
-
         ),
-
       ),
-
     );
   }
 }
