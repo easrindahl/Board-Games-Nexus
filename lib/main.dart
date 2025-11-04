@@ -33,7 +33,7 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
       ),
       routes: {
-  '/createEvent': (context) => const EventView(title: 'Create Event'),
+        '/createEvent': (context) => const EventView(title: 'Create Event'),
         '/settings': (context) => const SettingsView(),
       },
       home: AuthGate(clientId: '', signedIn: const NavigationShell()),
