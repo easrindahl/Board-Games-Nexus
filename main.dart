@@ -1,0 +1,59 @@
+import 'package:flutter/material.dart';
+import 'package:team4_group_project/auth/auth_gate.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+import 'package:team4_group_project/views/event_view.dart';
+import 'navigation_shell.dart';
+import 'package:team4_group_project/views/settings_view.dart';
+import 'package:team4_group_project/views/user_home_view.dart';
+import 'package:team4_group_project/views/user_profile_view.dart';
+import 'package:provider/provider.dart';
+import 'package:team4_group_project/providers/app_providers.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  runApp(
+    MultiProvider(
+      providers: appProviders,
+      child: const MyApp(),
+    ),
+  );
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Flutter Demo',
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        useMaterial3: true,
+      ),
+      routes: {
+        '/createEvent': (context) => const EventView(title: 'Create Event'),
+        '/settings': (context) => const SettingsView(),
+      },
+      home: AuthGate(clientId: '', signedIn: const NavigationShell()),
+    );
+  }
+}
+
+class UserHomePage extends StatelessWidget {
+  const UserHomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const UserHomeView();
+  }
+}
+
+//see profile data for debugging lol
+class UserProfileSection extends StatelessWidget {
+  const UserProfileSection({super.key});
+
+  @override
+  Widget build(BuildContext context) => const UserProfileSectionView();
+}
