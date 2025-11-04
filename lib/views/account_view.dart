@@ -53,13 +53,18 @@ class AccountView extends StatelessWidget {
                         : null,
                   ),
                 ),
-                const SizedBox(height: 24),
+                //const SizedBox(height: 24),
                 Text(
                   'Name: ${user.name}',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
+                //const SizedBox(height: 18),
+                Text(
+                'Email: ${user.email}',
+                style: Theme.of(context).textTheme.titleMedium,
+                ),
                 if (user.phone.isNotEmpty) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 20),
                   Text(
                     'Phone: ${user.phone}',
                     style: Theme.of(context).textTheme.bodyLarge,
@@ -74,7 +79,7 @@ class AccountView extends StatelessWidget {
                 ],
 
                 if (user.tools != null && user.tools!.isNotEmpty) ...[
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 8),
                   Text(
                     'Tools:',
                     style: Theme.of(context).textTheme.titleMedium,
