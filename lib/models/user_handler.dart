@@ -119,7 +119,7 @@ class UserModel {
     return tools?.join(', ') ?? '';
   }
 }
-
+/*
 class UserService {
   static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
@@ -194,3 +194,4 @@ class UserService {
     }
   }
 }
+*/
