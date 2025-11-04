@@ -82,20 +82,32 @@ class PollModel {
     return votes;
   }
   
-   //yayyy big function hurray!
   addVote(String UserId, String Option) async {
     votes[UserId] = Option;
     try {
       //just a safty check, ui should handle verification based on selected vote
       if (Options.contains(Option) == false){
         throw Exception('Invalid option selected');
-      }else{
-      await _firestore.collection('Polls').doc(PollId).update({'votes': votes});}
+      }else if (votes.containsKey(UserId) && multipleChoices == false){ //changes vote for that userId
+        await _firestore.collection('Polls').doc(PollId).update({'votes.$UserId': Option});
+      }else{ 
+        await _firestore.collection('Polls').doc(PollId).update({'votes': votes});
+      }
     } catch (e) {
       print('Error adding vote: $e');
       rethrow;
     }
-     
+  }
+
+  removeVote(String UserId, String Option) async{
+    //this needs to be a pair so it only removes the specific option incase its a multi vote.
+    votes.removeWhere((key, value) => key == UserId && value == Option);
+    try {
+      await _firestore.collection('Polls').doc(PollId).update({'votes': votes});
+    } catch (e) {
+      print('Error removing vote: $e');
+      rethrow;
+    }
   }
 
   getVoteCounts() {
@@ -111,7 +123,5 @@ class PollModel {
     });
     return voteCounts;
   }
-    
-
 
 }
