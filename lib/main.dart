@@ -45,10 +45,3 @@ class UserHomePage extends StatelessWidget {
   }
 }
 
-//see profile data for debugging lol
-class UserProfileSection extends StatelessWidget {
-  const UserProfileSection({super.key});
-
-  @override
-  Widget build(BuildContext context) => const UserProfileSectionView();
-}
