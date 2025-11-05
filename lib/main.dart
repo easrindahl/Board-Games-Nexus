@@ -6,7 +6,6 @@ import 'package:team4_group_project/views/event_view.dart';
 import '../navigation_shell.dart';
 import 'package:team4_group_project/views/settings_view.dart';
 import 'package:team4_group_project/views/user_home_view.dart';
-import 'package:team4_group_project/views/user_profile_view.dart';
 import 'package:provider/provider.dart';
 import 'package:team4_group_project/providers/app_providers.dart';
 

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:team4_group_project/views/event_view.dart';
-import 'package:team4_group_project/views/user_profile_view.dart';
 
 class UserHomeView extends StatelessWidget {
   const UserHomeView({super.key});

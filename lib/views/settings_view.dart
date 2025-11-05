@@ -162,7 +162,7 @@ class _SettingsViewState extends State<SettingsView> {
                   const SizedBox(height: 16),
                   TextFormField(
                     controller: _phoneController,
-                    decoration: const InputDecoration(labelText: 'Phone'),
+                    decoration: const InputDecoration(labelText: 'Enter your Phone Number'),
                     keyboardType: TextInputType.phone,
                     validator: (v) {
                       if (v == null) return null;
@@ -174,10 +174,17 @@ class _SettingsViewState extends State<SettingsView> {
                     },
                   ),
                   TextFormField(
+                    controller: _addressController,
+                    decoration: const InputDecoration(labelText: 'Enter your Address'),
+                    validator:(v) {
+                      // address may be empty; no strict validation required
+                      return null;
+                    },
+                  ),
+                  TextFormField(
                     controller: _bioController,
-                    decoration: const InputDecoration(labelText: 'Bio'),
+                    decoration: const InputDecoration(labelText: 'Enter your Bio'),
                     validator: (v) {
-                      // bio may be empty; no strict validation required
                       return null;
                     },
                   ),
