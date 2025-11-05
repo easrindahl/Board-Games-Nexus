@@ -93,4 +93,13 @@ class RemoteServices {
     }
     return poll;
   }
+
+
+  deleteEvent(String eventId) async {
+    try {
+      await _firestore.collection('Events').doc(eventId).delete();
+    } catch (e) {
+      print('Error deleting event: $e');
+    }
+  }
 }
