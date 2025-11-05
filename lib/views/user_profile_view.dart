@@ -15,6 +15,7 @@ class _UserProfileSectionViewState extends State<UserProfileSectionView> {
   String _id = '';
   String _name = '';
   String _bio = '';
+  String _address = '';
   String _phone = '';
   String _photoUrl = '';
   List<String> _tools = [];
@@ -31,6 +32,7 @@ class _UserProfileSectionViewState extends State<UserProfileSectionView> {
       await UserService.updateUser(_id, {
         'name': _name,
         'bio': _bio,
+        'address': _address,
         'phone': _phone,
         'photoUrl': _photoUrl,
         'tools': _tools,
@@ -77,6 +79,7 @@ class _UserProfileSectionViewState extends State<UserProfileSectionView> {
           _id = user.id;
           _name = user.name;
           _bio = user.bio;
+          _address = user.address;
           _phone = user.phone;
           _photoUrl = user.photoUrl;
           _tools = user.tools ?? [];
@@ -171,6 +174,7 @@ class _UserProfileSectionViewState extends State<UserProfileSectionView> {
                                   _id = user.id;
                                   _name = user.name;
                                   _bio = user.bio;
+                                  _address = user.address;
                                   _phone = user.phone;
                                   _photoUrl = user.photoUrl;
                                   _tools = user.tools ?? [];

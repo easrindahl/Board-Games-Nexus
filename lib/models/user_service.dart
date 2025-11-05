@@ -32,6 +32,7 @@ class UserService {
       'name': user.name,
       'email': user.email,
       'bio': user.bio,
+      'address': user.address,
       'photoUrl': user.photoUrl,
       'phone': user.phone,
       'createdAt': FieldValue.serverTimestamp(),

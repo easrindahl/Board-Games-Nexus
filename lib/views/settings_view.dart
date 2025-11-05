@@ -19,6 +19,7 @@ class _SettingsViewState extends State<SettingsView> {
   final TextEditingController _toolController = TextEditingController();
   List<String> _tools = [];
   final TextEditingController _bioController = TextEditingController(); 
+  final TextEditingController _addressController = TextEditingController(); 
   bool _loading = false;
   File? _photoFile;
   bool _uploadingPhoto = false;
@@ -29,6 +30,7 @@ class _SettingsViewState extends State<SettingsView> {
     _phoneController.dispose();
     _toolController.dispose();
     _bioController.dispose(); 
+    _addressController.dispose(); 
     super.dispose();
   }
 
@@ -37,12 +39,14 @@ class _SettingsViewState extends State<SettingsView> {
     final newName = _nameController.text.trim();
     final newPhone = _phoneController.text.trim();
     final newBio = _bioController.text.trim(); 
+    final newAddress = _addressController.text.trim(); 
     setState(() => _loading = true);
     try {
       await UserService.updateUser(userId, {
         'name': newName,
         'phone': newPhone,
         'bio': newBio,
+        'address': newAddress,
         'tools': _tools,
         });
       if (mounted) {
@@ -107,6 +111,7 @@ class _SettingsViewState extends State<SettingsView> {
             if (_nameController.text.isEmpty) _nameController.text = user.name;
             if (_phoneController.text.isEmpty) _phoneController.text = user.phone;
             if (_bioController.text.isEmpty) _bioController.text = user.bio;
+            if (_addressController.text.isEmpty) _addressController.text = user.address;
             if (_tools.isEmpty) _tools = List<String>.from(user.tools ?? []);
 
             return Form(

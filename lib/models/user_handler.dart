@@ -10,6 +10,7 @@ class UserModel {
   String email;
   // Editable profile fields type beat
   String bio;
+  String address;
   String photoUrl;
   String phone;
   Timestamp? createdAt;
@@ -23,6 +24,7 @@ class UserModel {
     required this.name,
     required this.email,
     this.bio = '',
+    this.address = '',
     this.photoUrl = '',
     this.phone = '',
     this.tools,
@@ -38,6 +40,7 @@ class UserModel {
       name: data['name'] ?? '',
       email: data['email'] ?? '',
       bio: data['bio'] ?? '',
+      address: data['address'] ?? '',
       photoUrl: data['photoUrl'] ?? '',
       phone: data['phone'] ?? '',
       tools: List<String>.from(data['tools'] ?? []),
@@ -52,6 +55,7 @@ class UserModel {
       'name': name,
       'email': email,
       'bio': bio,
+      'address': address,
       'photoUrl': photoUrl,
       'phone': phone,
       'tools': tools,
@@ -69,6 +73,10 @@ class UserModel {
   // Editable fields mutators
   void changeName(String newName) {
     name = newName;
+  }
+
+  void changeAddress(String newAddress) {
+    address = newAddress;
   }
 
   void changeBio(String newBio) {
@@ -100,6 +108,10 @@ class UserModel {
 
   String getBio() {
     return bio;
+  }
+
+  String getAddress() {
+    return address;
   }
 
   //not sure why u would want this but i guess it may be handy!
