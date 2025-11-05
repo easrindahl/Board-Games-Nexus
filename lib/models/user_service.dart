@@ -18,6 +18,25 @@ class UserService {
     });
   }
 
+  getCurrentUser() async{
+    User? user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      try {
+        DocumentSnapshot doc = await _firestore
+            .collection('Users')
+            .doc(user.uid)
+            .get();
+
+        if (doc.exists) {
+          return UserModel.fromDocument(doc);
+        }
+      } catch (e) {
+        print('Error fetching current user data: $e');
+      }
+    }
+    return null;
+  }
+
   //I hate flutter and i hate this db batching system lol
   static Future<void> createUser(
     UserModel user, {
