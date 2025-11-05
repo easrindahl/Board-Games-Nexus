@@ -2,8 +2,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
-import 'package:team4_group_project/models/user_model.dart';
-import 'package:team4_group_project/services/user_service.dart';
+import 'package:team4_group_project/models/user_handler.dart';
+import 'package:team4_group_project/models/user_service.dart';
 
 class SettingsView extends StatefulWidget {
   const SettingsView({super.key});
