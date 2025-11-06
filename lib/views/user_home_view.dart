@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:team4_group_project/views/event_view.dart';
+import 'package:team4_group_project/views/create_event_view.dart';
 
 class UserHomeView extends StatelessWidget {
   const UserHomeView({super.key});
@@ -23,7 +23,7 @@ class UserHomeView extends StatelessWidget {
         ),
       ),
       floatingActionButton: FloatingActionButton(
-        onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const EventView(title: 'New Events'))),
+        onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const CreateEventView(title: 'New Events'))),
         child: const Icon(Icons.add),
       ),
     );

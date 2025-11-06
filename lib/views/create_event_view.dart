@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
-class EventView extends StatefulWidget {
+class CreateEventView extends StatefulWidget {
   final String title;
-  const EventView({super.key, required this.title});
+  const CreateEventView({super.key, required this.title});
 
   @override
-  State<EventView> createState() => _EventViewState();
+  State<CreateEventView> createState() => _CreateEventViewState();
 }
 
-class _EventViewState extends State<EventView> {
+class _CreateEventViewState extends State<CreateEventView> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
