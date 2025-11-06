@@ -1,7 +1,7 @@
 //models that contain class data and types for app.
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+
 import 'event_handler.dart';
 
 class UserModel {
