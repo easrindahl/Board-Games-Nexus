@@ -2,14 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:team4_group_project/models/event_handler.dart';
 
-class EventView extends StatefulWidget {
+class CreateEventView extends StatefulWidget {
   final String title;
-  const EventView({super.key, required this.title});
+  const CreateEventView({super.key, required this.title});
 
   @override
-  State<EventView> createState() => _EventViewState();
+  State<CreateEventView> createState() => _CreateEventViewState();
 }
 
+<<<<<<< HEAD:lib/views/event_view.dart
 class _EventViewState extends State<EventView> {
   final _formKey = GlobalKey<FormState>();
   String _title = '';
@@ -65,6 +66,9 @@ class _EventViewState extends State<EventView> {
     }
   }
 
+=======
+class _CreateEventViewState extends State<CreateEventView> {
+>>>>>>> 28ff16a74caa994f0698b0ea1db7b2306c06c007:lib/views/create_event_view.dart
   @override
   Widget build(BuildContext context) {
     return Scaffold(
