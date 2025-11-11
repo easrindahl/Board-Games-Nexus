@@ -22,6 +22,12 @@ class HomeViewModel extends ChangeNotifier {
     }
   }
 
+  /// Optional initialization hook for the Home view.
+  /// Use this to load any data needed by the Home screen when it appears.
+  Future<void> init() async {
+    // Placeholder: load initial data here if needed.
+  }
+
   void _setLoading(bool v) {
     _isLoading = v;
     notifyListeners();

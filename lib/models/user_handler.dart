@@ -12,6 +12,7 @@ class UserModel {
   String bio;
   String photoUrl;
   String phone;
+  String address;
   Timestamp? createdAt;
   //I LOVE LISTS YAYYYYY (shouts out python lists)
   List<String>? tools;
@@ -25,6 +26,7 @@ class UserModel {
     this.bio = '',
     this.photoUrl = '',
     this.phone = '',
+    this.address = '',
     this.tools,
     this.games,
     this.events,
@@ -92,8 +94,6 @@ class UserModel {
     games ??= [];
     games!.add(newGame);
   }
-
-
 
   // Accessors
   String getName() {

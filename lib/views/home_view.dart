@@ -3,8 +3,25 @@ import 'package:provider/provider.dart';
 import 'package:team4_group_project/viewmodels/home_viewmodel.dart';
 
 /// UI moved into a `views/` file to match the sample structure.
-class HomeView extends StatelessWidget {
+class HomeView extends StatefulWidget {
   const HomeView({super.key});
+
+  @override
+  State<HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends State<HomeView> {
+  bool _initialized = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_initialized) {
+      _initialized = true;
+      // non-blocking init hook on the HomeViewModel
+      context.read<HomeViewModel>().init();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +39,15 @@ class HomeView extends StatelessWidget {
           ),
         ],
       ),
-      body: const Center(child: Text('Home Page Content')),
+      body: Consumer<HomeViewModel>(
+        builder: (context, vm, _) {
+          if (vm.isLoading)
+            return const Center(child: CircularProgressIndicator());
+          if (vm.error != null)
+            return Center(child: Text('Error: ${vm.error}'));
+          return const Center(child: Text('Home Page Content'));
+        },
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           Navigator.pushNamed(context, '/createEvent');
