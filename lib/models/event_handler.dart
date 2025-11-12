@@ -52,6 +52,19 @@ class EventModel {
     return map;
   }
 
+  //from map function for events
+  factory EventModel.fromMap(Map<String, dynamic> data) {
+    return EventModel(
+      EventId: data['EventId'] ?? '',
+      Title: data['Title'] ?? '',
+      EventDate: data['EventDate'] ?? '',
+      Description: data['Description'] ?? '',
+      EventLocation: data['EventLocation'] ?? '',
+      Polls: List<PollModel>.from(data['Polls'] ?? {}),
+      EventTime: data['EventTime'] as Timestamp?,
+    );
+  }
+
   //create event function
 
   static Future<void> CreateEvent(
