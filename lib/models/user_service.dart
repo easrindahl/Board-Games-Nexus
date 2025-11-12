@@ -67,6 +67,7 @@ class UserService {
       'phone': user.phone,
       'createdAt': FieldValue.serverTimestamp(),
       'tools': user.tools,
+      'games': user.games,
     };
 
     batch.set(docRef, data);

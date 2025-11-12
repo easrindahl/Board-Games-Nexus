@@ -17,7 +17,9 @@ class _SettingsViewState extends State<SettingsView> {
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
   final TextEditingController _toolController = TextEditingController();
+  final TextEditingController _gameController = TextEditingController(); 
   List<String> _tools = [];
+  List<String> _games = [];
   final TextEditingController _bioController = TextEditingController();
   final TextEditingController _addressController = TextEditingController();
   File? _photoFile;
@@ -28,6 +30,7 @@ class _SettingsViewState extends State<SettingsView> {
     _nameController.dispose();
     _phoneController.dispose();
     _toolController.dispose();
+    _gameController.dispose();
     _bioController.dispose();
     _addressController.dispose();
     super.dispose();
@@ -47,6 +50,7 @@ class _SettingsViewState extends State<SettingsView> {
       'bio': newBio,
       'address': newAddress,
       'tools': _tools,
+      'games': _games,
     });
 
     if (!mounted) return;
@@ -263,6 +267,47 @@ class _SettingsViewState extends State<SettingsView> {
                         ),
                         const SizedBox(height: 16),
                       ],
+                      // Games input: mirrors the Tools input exactly but for games
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: TextFormField(
+                              controller: _gameController,
+                              decoration: const InputDecoration(
+                                labelText: 'Add game (press + to add)',
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          IconButton(
+                            icon: const Icon(Icons.add),
+                            onPressed: () {
+                              final t = _gameController.text.trim();
+                              if (t.isEmpty) return;
+                              if (!_games.contains(t)) setState(() => _games.add(t));
+                              _gameController.clear();
+                            },
+                            tooltip: 'Add game',
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      if (_games.isNotEmpty) ...[
+                        Wrap(
+                          spacing: 8,
+                          children: _games
+                              .map(
+                                (game) => Chip(
+                                  label: Text(game),
+                                  onDeleted: () =>
+                                      setState(() => _games.remove(game)),
+                                ),
+                              )
+                              .toList(),
+                        ),
+                        const SizedBox(height: 16),
+                      ],
                       const SizedBox(height: 24),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.end,
@@ -324,6 +369,7 @@ class _SettingsViewState extends State<SettingsView> {
               if (_addressController.text.isEmpty)
                 _addressController.text = user.address;
               if (_tools.isEmpty) _tools = List<String>.from(user.tools ?? []);
+              if (_games.isEmpty) _games = List<String>.from(user.games ?? []);
             });
           })
           .catchError((_) {
