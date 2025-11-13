@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
-// location package previously used for geolocation in the calendar view.
-// Currently unused because event fetching is performed in the ViewModel; keep the import
-// commented for future use or remove if not needed.
+
+//? location package previously used for geolocation in the calendar view.
+//? Currently unused because event fetching is performed in the ViewModel; keep the import
+//? commented for future use or remove if not needed.
 // import 'package:location/location.dart';
+
 import 'package:provider/provider.dart';
 import 'package:team4_group_project/viewmodels/calendar_viewmodel.dart';
+import 'package:team4_group_project/views/event_view.dart';
 
-/// CalendarView allows players to view a calendar with events fetched from Firestore.
-/// When a user selects a day, it shows all events happening on that date.
+// CalendarView allows players to view a calendar with events fetched from Firestore.
+// When a user selects a day, it shows all events happening on that date
 class CalendarView extends StatefulWidget {
   final String title;
   const CalendarView({super.key, required this.title});
@@ -110,6 +113,13 @@ class _CalendarViewState extends State<CalendarView> {
                           '$timeStr',
                         ),
                         isThreeLine: true,
+                        onTap: () {
+                          // Show the event detail dialog when tapped.
+                          showDialog<void>(
+                            context: context,
+                            builder: (ctx) => EventViewDialog(event: event),
+                          );
+                        },
                       ),
                     );
                   },

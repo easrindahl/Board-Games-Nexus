@@ -116,4 +116,28 @@ class RemoteServices {
       return null;
     }
   }
+
+  // Toggle RSVP for userId on event eventId. If the user is already an
+  // attendee they will be removed, otherwise they will be added
+  Future<bool> toggleRsvp(String eventId, String userId) async {
+    try {
+      final docRef = _firestore.collection('Events').doc(eventId);
+      final snapshot = await docRef.get();
+      if (!snapshot.exists) return false;
+  final attendees = List<String>.from(snapshot.data()?['attendees'] ?? []);
+      if (attendees.contains(userId)) {
+        await docRef.update({
+          'attendees': FieldValue.arrayRemove([userId])
+        });
+      } else {
+        await docRef.update({
+          'attendees': FieldValue.arrayUnion([userId])
+        });
+      }
+      return true;
+    } catch (e) {
+      print('Error toggling RSVP: $e');
+      return false;
+    }
+  }
 }
