@@ -44,9 +44,7 @@ class UserModel {
       phone: data['phone'] ?? '',
       tools: List<String>.from(data['tools'] ?? []),
       games: List<String>.from(data['games'] ?? []),
-      events: (data['events'] as List<dynamic>?)
-          ?.map((e) => EventModel.fromMap(e as Map<String, dynamic>))
-          .toList(),
+      events: List<EventModel>.from(data['events'] ?? []),
       address: data['address'] ?? '',
       createdAt: data['createdAt'] as Timestamp?,
     );
