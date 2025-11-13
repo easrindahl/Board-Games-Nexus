@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:team4_group_project/viewmodels/create_event_viewmodel.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:team4_group_project/models/event_handler.dart';
 
 class CreateEventView extends StatefulWidget {
   final String title;
@@ -11,70 +11,134 @@ class CreateEventView extends StatefulWidget {
 }
 
 class _CreateEventViewState extends State<CreateEventView> {
-  final _titleController = TextEditingController();
-  final _descController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+  String _title = '';
+  String _date = ''; // simple date string for now
+  TimeOfDay? _time;
+  String _location = '';
+  String _description = '';
+  bool _loading = false;
 
-  @override
-  void dispose() {
-    _titleController.dispose();
-    _descController.dispose();
-    super.dispose();
+  Future<void> _pickTime() async {
+    final result = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay.now(),
+    );
+    if (result != null) setState(() => _time = result);
+  }
+
+  Future<void> _createEvent() async {
+    if (!_formKey.currentState!.validate()) return;
+    _formKey.currentState!.save();
+
+    setState(() => _loading = true);
+    try {
+      Timestamp timestamp;
+      if (_time != null) {
+        // Parse the date string (expected YYYY-MM-DD). If parsing fails,
+        // fall back to today.
+        DateTime parsedDate;
+        try {
+          parsedDate = DateTime.parse(_date);
+        } catch (_) {
+          parsedDate = DateTime.now();
+        }
+        final combined = DateTime(
+          parsedDate.year,
+          parsedDate.month,
+          parsedDate.day,
+          _time!.hour,
+          _time!.minute,
+        );
+        timestamp = Timestamp.fromDate(combined.toUtc());
+      } else {
+        timestamp = Timestamp.now();
+      }
+
+      await EventModel.CreateEvent(
+        _title,
+        _date,
+        _description,
+        timestamp,
+        _location,
+        [],
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Event created')));
+        Navigator.of(context).pop();
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error creating event: $e')));
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final vm = context.watch<CreateEventViewModel>();
     return Scaffold(
-      appBar: AppBar(title: Text(widget.title)),
+      appBar: AppBar(title: const Text('Create Event')),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
-        child: Column(
-          children: [
-            TextField(
-              controller: _titleController,
-              decoration: const InputDecoration(labelText: 'Title'),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _descController,
-              decoration: const InputDecoration(labelText: 'Description'),
-              maxLines: 4,
-            ),
-            const Spacer(),
-            ElevatedButton(
-              onPressed: vm.isSaving
-                  ? null
-                  : () async {
-                      // capture input and UI handlers before any await to avoid using
-                      // BuildContext across async gaps.
-                      final data = {
-                        'title': _titleController.text.trim(),
-                        'description': _descController.text.trim(),
-                      };
-                      final navigator = Navigator.of(context);
-                      final messenger = ScaffoldMessenger.of(context);
-
-                      final success = await vm.saveEvent(data);
-                      if (!mounted) return;
-                      if (success) {
-                        navigator.pop();
-                      } else {
-                        messenger.showSnackBar(
-                          SnackBar(
-                            content: Text('Error saving event: ${vm.error}'),
-                          ),
-                        );
-                      }
-                    },
-              child: vm.isSaving
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Text('Save'),
-            ),
-          ],
+        child: Form(
+          key: _formKey,
+          child: ListView(
+            children: [
+              TextFormField(
+                decoration: const InputDecoration(labelText: 'Title'),
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? 'Enter a title' : null,
+                onSaved: (v) => _title = v!.trim(),
+              ),
+              const SizedBox(height: 8),
+              TextFormField(
+                decoration: const InputDecoration(
+                  labelText: 'Date (YYYY-MM-DD)',
+                ),
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? 'Enter a date' : null,
+                onSaved: (v) => _date = v!.trim(),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _time != null
+                          ? 'Time: ${_time!.format(context)}'
+                          : 'No time selected',
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: _pickTime,
+                    child: const Text('Pick Time'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              TextFormField(
+                decoration: const InputDecoration(labelText: 'Location'),
+                onSaved: (v) => _location = v?.trim() ?? '',
+              ),
+              const SizedBox(height: 8),
+              TextFormField(
+                decoration: const InputDecoration(labelText: 'Description'),
+                maxLines: 4,
+                onSaved: (v) => _description = v?.trim() ?? '',
+              ),
+              const SizedBox(height: 16),
+              ElevatedButton(
+                onPressed: _loading ? null : _createEvent,
+                child: _loading
+                    ? const CircularProgressIndicator()
+                    : const Text('Create Event'),
+              ),
+            ],
+          ),
         ),
       ),
     );
