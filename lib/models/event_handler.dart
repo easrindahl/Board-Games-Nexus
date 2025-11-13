@@ -7,8 +7,8 @@ class EventModel {
   static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   String EventId;
   String Title;
-  String EventDate;
-  Timestamp? EventTime;
+  // Keep a single DateTime in the model (convert to/from Timestamp for Firestore)
+  DateTime EventDateAndTime;
   String EventLocation;
   String Description;
   List<PollModel>? Polls;
@@ -16,9 +16,8 @@ class EventModel {
   EventModel({
     required this.EventId,
     required this.Title,
-    required this.EventDate,
+    required this.EventDateAndTime,
     this.Description = '',
-    this.EventTime,
     this.EventLocation = '',
     this.Polls,
   });
@@ -28,13 +27,12 @@ class EventModel {
     return EventModel(
       EventId: doc.id,
       Title: data['Title'] ?? '',
-      EventDate: data['EventDate'] ?? '',
+      EventDateAndTime: data['EventDate'] as DateTime,
       Description: data['Description'] ?? '',
       EventLocation: data['EventLocation'] ?? '',
       //will be List<Polls> when implimented
       Polls: List<PollModel>.from(data['Polls'] ?? {}),
       //events parsing to be added later
-      EventTime: data['EventTime'] as Timestamp?,
     );
   }
 
@@ -42,11 +40,10 @@ class EventModel {
     final map = <String, dynamic>{
       'EventId': EventId,
       'Title': Title,
-      'EventDate': EventDate,
+      'EventDate': EventDateAndTime,
       'Description': Description,
       'EventLocation': EventLocation,
       'Polls': Polls,
-      'EventTime': EventTime,
     };
 
     return map;
@@ -57,11 +54,10 @@ class EventModel {
     return EventModel(
       EventId: data['EventId'] ?? '',
       Title: data['Title'] ?? '',
-      EventDate: data['EventDate'] ?? '',
+      EventDateAndTime: data['EventDate'] as DateTime,
       Description: data['Description'] ?? '',
       EventLocation: data['EventLocation'] ?? '',
       Polls: List<PollModel>.from(data['Polls'] ?? {}),
-      EventTime: data['EventTime'] as Timestamp?,
     );
   }
 
@@ -108,12 +104,9 @@ class EventModel {
   }
 
   getEventDate() {
-    return EventDate;
+    return EventDateAndTime;
   }
 
-  getEventTime() {
-    return EventTime;
-  }
 
   getEventLocation() {
     return EventLocation;
