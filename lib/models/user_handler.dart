@@ -44,7 +44,8 @@ class UserModel {
       phone: data['phone'] ?? '',
       tools: List<String>.from(data['tools'] ?? []),
       games: List<String>.from(data['games'] ?? []),
-      //events parsing to be added later
+      events: List<EventModel>.from(data['events'] ?? []),
+      address: data['address'] ?? '',
       createdAt: data['createdAt'] as Timestamp?,
     );
   }
@@ -58,7 +59,8 @@ class UserModel {
       'phone': phone,
       'tools': tools,
       'games': games,
-      //events to be added later
+      'address': address,
+      'events': events,
     };
 
     if (createdAt != null) {
@@ -127,5 +129,20 @@ class UserModel {
 
   String getId() {
     return id;
+  }
+
+  void deleteTool(String tool) {
+    tools?.remove(tool);
+  }
+  void deleteGame(String game) {
+    games?.remove(game);
+  }
+
+  addEvent(EventModel event) {
+    events ??= [];
+    events!.add(event);
+  }
+  removeEvent(EventModel event) {
+    events?.remove(event);
   }
 }

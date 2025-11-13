@@ -102,4 +102,18 @@ class RemoteServices {
       print('Error deleting event: $e');
     }
   }
+
+
+  Future<String?> createEvent(Map<String, dynamic> data) async {
+    try {
+      final docRef = await _firestore.collection('Events').add({
+        ...data,
+        'createdAt': data['createdAt'] ?? FieldValue.serverTimestamp(),
+      });
+      return docRef.id;
+    } catch (e) {
+      print('Error creating event: $e');
+      return null;
+    }
+  }
 }
