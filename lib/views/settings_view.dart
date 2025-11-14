@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:team4_group_project/models/user_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:team4_group_project/viewmodels/settings_viewmodel.dart';
+import 'package:team4_group_project/viewmodels/account_viewmodel.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 
@@ -89,6 +90,11 @@ class _SettingsViewState extends State<SettingsView> {
 
     if (!mounted) return;
     if (success) {
+      // Refresh the AccountViewModel to show updated data immediately
+      final accountVm = context.read<AccountViewModel>();
+      await accountVm.getUserPage(userId);
+      
+      if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Profile updated')));
