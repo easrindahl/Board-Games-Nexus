@@ -27,7 +27,7 @@ class UserService {
     return FirebaseAuth.instance.currentUser?.uid ?? '';
   }
 
-  /// Returns the current logged-in user's profile from Firestore, or null.
+  // Returns the current logged-in user's profile from Firestore or null
   static Future<UserModel?> getCurrentUser() async {
     User? user = FirebaseAuth.instance.currentUser;
     if (user != null) {
@@ -41,8 +41,8 @@ class UserService {
           return UserModel.fromDocument(doc);
         }
       } catch (e) {
-        // Avoid printing in production; keep for debug builds only.
-        // Use debugPrint which is noop in release mode.
+        //! Avoid printing in production; keep for debug builds only
+        //! Use debugPrint which is noop in release mode
         debugPrint('Error fetching current user data: $e');
       }
     }
@@ -69,6 +69,8 @@ class UserService {
       'tools': user.tools,
       'games': user.games,
       'address': user.address,
+      'latitude': user.latitude,
+      'longitude': user.longitude,
       'events': user.events,
     };
 
@@ -98,8 +100,8 @@ class UserService {
     }
   }
 
-  /// Update an existing user document. `fields` should contain the keys to update.
-  /// This performs a merge update so unspecified fields are preserved.
+  // Update an existing user document. `fields` should contain the keys to update.
+  // This performs a merge update so unspecified fields are preserved.
   static Future<void> updateUser(String id, Map<String, dynamic> fields) async {
     final docRef = _firestore.collection('Users').doc(id);
     try {

@@ -13,6 +13,8 @@ class UserModel {
   String photoUrl;
   String phone;
   String address;
+  double? latitude;
+  double? longitude;
   Timestamp? createdAt;
   //I LOVE LISTS YAYYYYY (shouts out python lists)
   List<String>? tools;
@@ -27,6 +29,8 @@ class UserModel {
     this.photoUrl = '',
     this.phone = '',
     this.address = '',
+    this.latitude,
+    this.longitude,
     this.tools,
     this.games,
     this.events,
@@ -46,6 +50,8 @@ class UserModel {
       games: List<String>.from(data['games'] ?? []),
       events: List<EventModel>.from(data['events'] ?? []),
       address: data['address'] ?? '',
+      latitude: (data['latitude'] as num?)?.toDouble(),
+      longitude: (data['longitude'] as num?)?.toDouble(),
       createdAt: data['createdAt'] as Timestamp?,
     );
   }
@@ -60,6 +66,8 @@ class UserModel {
       'tools': tools,
       'games': games,
       'address': address,
+      'latitude': latitude,
+      'longitude': longitude,
       'events': events,
     };
 

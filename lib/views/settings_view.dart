@@ -4,6 +4,8 @@ import 'package:image_picker/image_picker.dart';
 import 'package:team4_group_project/models/user_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:team4_group_project/viewmodels/settings_viewmodel.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:geocoding/geocoding.dart';
 
 class SettingsView extends StatefulWidget {
   const SettingsView({super.key});
@@ -24,6 +26,8 @@ class _SettingsViewState extends State<SettingsView> {
   final TextEditingController _addressController = TextEditingController();
   File? _photoFile;
   var _initialized = false;
+  double? _lastKnownLat;
+  double? _lastKnownLng;
 
   @override
   void dispose() {
@@ -44,14 +48,44 @@ class _SettingsViewState extends State<SettingsView> {
     final newBio = _bioController.text.trim();
     final newAddress = _addressController.text.trim();
 
-    final success = await vm.saveProfile(userId, {
+  double? lat;
+  double? lng;
+    if (newAddress.isNotEmpty) {
+      try {
+        final locations = await locationFromAddress(newAddress);
+        if (locations.isNotEmpty) {
+          lat = locations.first.latitude;
+          lng = locations.first.longitude;
+        }
+      } catch (e) {
+        // If geocoding fails, continue without coordinates; address string
+        // will still be saved
+        if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not geocode address')),
+        );
+      }
+    }
+
+    // If it can't geocode an address but the user used the "Use current
+    // Address function, prefers that 
+    
+    lat ??= _lastKnownLat;
+    lng ??= _lastKnownLng;
+
+    final payload = {
       'name': newName,
       'phone': newPhone,
       'bio': newBio,
       'address': newAddress,
       'tools': _tools,
       'games': _games,
-    });
+    };
+    if (lat != null && lng != null) {
+      payload['latitude'] = lat;
+      payload['longitude'] = lng;
+    }
+
+    final success = await vm.saveProfile(userId, payload);
 
     if (!mounted) return;
     if (success) {
@@ -128,7 +162,7 @@ class _SettingsViewState extends State<SettingsView> {
                   return const Center(child: CircularProgressIndicator());
                 }
 
-                final user = raw as UserModel;
+                final UserModel user = raw;
                 return Form(
                   key: _formKey,
                   child: Column(
@@ -213,8 +247,13 @@ class _SettingsViewState extends State<SettingsView> {
                       ),
                       TextFormField(
                         controller: _addressController,
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           labelText: 'Enter your Address',
+                          suffixIcon: IconButton(
+                            icon: const Icon(Icons.my_location),
+                            tooltip: 'Use current location',
+                            onPressed: _fillAddressFromCurrentLocation,
+                          ),
                         ),
                         validator: (v) => null,
                       ),
@@ -375,6 +414,52 @@ class _SettingsViewState extends State<SettingsView> {
           .catchError((_) {
             // ignore errors here; stream builder will handle live data
           });
+    }
+  }
+
+  Future<void> _fillAddressFromCurrentLocation() async {
+    // Check service enabled
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Location services are disabled')),
+      );
+      return;
+    }
+
+    LocationPermission permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+    if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Location permissions are denied')),
+      );
+      return;
+    }
+
+    try {
+      final pos = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.best);
+      final placemarks = await placemarkFromCoordinates(pos.latitude, pos.longitude);
+      if (placemarks.isNotEmpty) {
+        final p = placemarks.first;
+        final parts = <String>[];
+        if ((p.street ?? '').isNotEmpty) parts.add(p.street!);
+        if ((p.locality ?? '').isNotEmpty) parts.add(p.locality!);
+        if ((p.administrativeArea ?? '').isNotEmpty) parts.add(p.administrativeArea!);
+        if ((p.postalCode ?? '').isNotEmpty) parts.add(p.postalCode!);
+        if ((p.country ?? '').isNotEmpty) parts.add(p.country!);
+        final addr = parts.join(', ');
+        setState(() {
+          _addressController.text = addr;
+          _lastKnownLat = pos.latitude;
+          _lastKnownLng = pos.longitude;
+        });
+      }
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error getting location: $e')),
+      );
     }
   }
 }
