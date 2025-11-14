@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+<<<<<<< Updated upstream
 
 class CreateEventViewModel extends ChangeNotifier {
   bool _isSaving = false;
@@ -27,3 +28,7 @@ class CreateEventViewModel extends ChangeNotifier {
     }
   }
 }
+=======
+import 'package:firebase_auth/firebase_auth.dart';
+
+>>>>>>> Stashed changes
