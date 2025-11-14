@@ -45,7 +45,31 @@ class _HomeViewState extends State<HomeView> {
             return const Center(child: CircularProgressIndicator());
           if (vm.error != null)
             return Center(child: Text('Error: ${vm.error}'));
-          return const Center(child: Text('Home Page Content'));
+          if (vm.eventsFromToday.isEmpty)
+            return const Center(child: Text('No events available.'));
+          return Expanded(
+            child: ListView.builder(
+              itemCount: vm.eventsFromToday.length,
+              itemBuilder: (context, index) {
+                final event = vm.eventsFromToday[index];
+                final timeStr = event['EventDateAndTime'] ?? '';
+
+                return Card(
+                  margin: const EdgeInsets.symmetric(vertical: 8),
+                  elevation: 3,
+                  child: ListTile(
+                    title: Text(event['Title'] ?? 'Untitled Event'),
+                    subtitle: Text(
+                      '${event['Description'] ?? ''}\n'
+                      '${event['EventLocation'] ?? ''}\n'
+                      '$timeStr',
+                    ),
+                    isThreeLine: true,
+                  ),
+                );
+              },
+            ),
+          );
         },
       ),
       floatingActionButton: FloatingActionButton(
