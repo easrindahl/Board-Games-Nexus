@@ -26,7 +26,6 @@ class MyApp extends StatelessWidget {
         colorScheme: ColorScheme(
           brightness: Brightness.dark, 
           primary: Color(0XFFffb4a4),
-          //cutoff
           onPrimary: Color(0XFF561f13),
           secondary: Color(0XFFe7bdb4), 
           onSecondary: Color(0XFF442a24),
