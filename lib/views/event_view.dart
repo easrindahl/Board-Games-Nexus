@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:team4_group_project/viewmodels/event_viewModel.dart';
 import 'package:team4_group_project/models/user_service.dart' show getCurrentUserId;
+import 'package:team4_group_project/models/remote_services.dart';
 
 // simple dialog that displays details for a single event
 class EventViewDialog extends StatefulWidget {
@@ -18,6 +19,8 @@ class _EventViewDialogState extends State<EventViewDialog> {
   bool _isProcessing = false;
   String? _error;
   String? _currentUserId;
+  Map<String, String> _attendeeNames = {};
+  bool _loadingNames = false;
 
   @override
   void initState() {
@@ -30,6 +33,33 @@ class _EventViewDialogState extends State<EventViewDialog> {
     getCurrentUserId().then((id) {
       if (mounted) setState(() => _currentUserId = id);
     });
+    // load attendee names
+    _loadAttendeeNames();
+  }
+
+  Future<void> _loadAttendeeNames() async {
+    if (_attendees.isEmpty) return;
+    setState(() => _loadingNames = true);
+    try {
+      final remoteServices = RemoteServices();
+      final names = <String, String>{};
+      for (final userId in _attendees) {
+        final user = await remoteServices.getUserData(userId);
+        if (user != null) {
+          names[userId] = user.name;
+        }
+      }
+      if (mounted) {
+        setState(() {
+          _attendeeNames = names;
+          _loadingNames = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _loadingNames = false);
+      }
+    }
   }
 
   Future<void> _toggleRsvp() async {
@@ -51,8 +81,11 @@ class _EventViewDialogState extends State<EventViewDialog> {
         setState(() {
           if (_attendees.contains(currentUserId)) {
             _attendees.remove(currentUserId);
+            _attendeeNames.remove(currentUserId);
           } else {
             _attendees.add(currentUserId);
+            // Load the name for the newly added attendee
+            _loadAttendeeNames();
           }
         });
       } else {
@@ -124,6 +157,48 @@ class _EventViewDialogState extends State<EventViewDialog> {
                   description,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
+              ],
+              const SizedBox(height: 16),
+              // Attendees section
+              Row(
+                children: [
+                  const Icon(Icons.people, size: 20),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Attendees: ${_attendees.length}',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ],
+              ),
+              if (_attendees.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                if (_loadingNames)
+                  const Padding(
+                    padding: EdgeInsets.all(8.0),
+                    child: CircularProgressIndicator(),
+                  )
+                else
+                  Container(
+                    constraints: const BoxConstraints(maxHeight: 150),
+                    child: SingleChildScrollView(
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: _attendees.map((userId) {
+                          final name = _attendeeNames[userId] ?? 'Loading...';
+                          return Chip(
+                            avatar: CircleAvatar(
+                              child: Text(
+                                name.isNotEmpty ? name[0].toUpperCase() : '?',
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            ),
+                            label: Text(name),
+                          );
+                        }).toList(),
+                      ),
+                    ),
+                  ),
               ],
               if (_error != null) ...[
                 const SizedBox(height: 8),

@@ -12,6 +12,7 @@ class EventModel {
   String EventLocation;
   String Description;
   List<PollModel>? Polls;
+  List<String> Attendees;
 
   EventModel({
     required this.EventId,
@@ -20,6 +21,7 @@ class EventModel {
     this.Description = '',
     this.EventLocation = '',
     this.Polls,
+    this.Attendees = const [],
   });
 
   factory EventModel.fromDocument(DocumentSnapshot doc) {
@@ -32,6 +34,7 @@ class EventModel {
       EventLocation: data['EventLocation'] ?? '',
       //will be List<Polls> when implimented
       Polls: List<PollModel>.from(data['Polls'] ?? {}),
+      Attendees: List<String>.from(data['Attendees'] ?? []),
       //events parsing to be added later
     );
   }
@@ -44,6 +47,7 @@ class EventModel {
       'Description': Description,
       'EventLocation': EventLocation,
       'Polls': Polls,
+      'Attendees': Attendees,
     };
 
     return map;
@@ -58,6 +62,7 @@ class EventModel {
       Description: data['Description'] ?? '',
       EventLocation: data['EventLocation'] ?? '',
       Polls: List<PollModel>.from(data['Polls'] ?? {}),
+      Attendees: List<String>.from(data['Attendees'] ?? []),
     );
   }
 
@@ -114,5 +119,9 @@ class EventModel {
 
   getPolls() {
     return Polls;
+  }
+
+  getAttendees() {
+    return Attendees;
   }
 }

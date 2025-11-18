@@ -61,7 +61,8 @@ class _SettingsViewState extends State<SettingsView> {
         // If geocoding fails, continue without coordinates; address string
         // will still be saved
         if (mounted) ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not geocode address')),
+          const SnackBar(content: Text('Could not geocode address')
+          ),
         );
       }
     }
