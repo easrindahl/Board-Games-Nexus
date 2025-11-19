@@ -42,25 +42,34 @@ class _HomeViewState extends State<HomeView> {
         ],
       ),
       body: Column(
-        mainAxisSize: MainAxisSize.min,
         children: [
           Consumer<HomeViewModel>(
             builder: (context, vm, _) {
               if (vm.isLoading)
-                return const Center(child: CircularProgressIndicator());
+                return Expanded(
+                  child: const Center(child: CircularProgressIndicator()),
+                );
               if (vm.error != null)
-                return Center(child: Text('Error: ${vm.error}'));
+                return Expanded(
+                  child: Center(child: Text('Error: ${vm.error}')),
+                );
               if (!vm.serviceEnabled)
-                return const Center(
-                  child: Text('Location services are disabled.'),
+                return Expanded(
+                  child: const Center(
+                    child: Text('Location services are disabled.'),
+                  ),
                 );
               if (vm.permission == LocationPermission.denied ||
                   vm.permission == LocationPermission.deniedForever)
-                return const Center(
-                  child: Text('Location permissions are denied.'),
+                return Expanded(
+                  child: const Center(
+                    child: Text('Location permissions are denied.'),
+                  ),
                 );
               if (vm.eventsFromToday.isEmpty)
-                return const Center(child: Text('No events available.'));
+                return Expanded(
+                  child: const Center(child: Text('No events available.')),
+                );
               return Expanded(
                 child: ListView.builder(
                   itemCount: vm.eventsFromToday.length,
