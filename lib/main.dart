@@ -8,9 +8,7 @@ import 'package:team4_group_project/views/settings_view.dart';
 import 'package:team4_group_project/views/user_home_view.dart';
 import 'package:provider/provider.dart';
 import 'package:team4_group_project/providers/app_providers.dart';
-
 import 'package:team4_group_project/theme.dart';
-
 import 'package:team4_group_project/util.dart';
 
 Future<void> main() async {
@@ -25,14 +23,12 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    //final brightness = View.of(context).platformDispatcher.platformBrightness;
-
     TextTheme text_theme = create_text_theme(context, "Anaheim", "Vibes");
 
     MaterialTheme theme = MaterialTheme(text_theme);
 
     return MaterialApp(
-      title: 'Flutter Demo',
+      title: 'not flutter demo',
       theme: theme.dark(),
       routes: {
         '/createEvent': (context) => const CreateEventView(title: 'Create Event'),
