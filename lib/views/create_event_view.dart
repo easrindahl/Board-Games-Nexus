@@ -18,6 +18,7 @@ class _CreateEventViewState extends State<CreateEventView> {
   String _location = '';
   String _description = '';
   bool _loading = false;
+  List<String> _attendees = [];
 
   Future<void> _pickTime() async {
     final result = await showTimePicker(
@@ -61,6 +62,7 @@ class _CreateEventViewState extends State<CreateEventView> {
         _description,
         timestamp,
         _location,
+        _attendees,
         [],
       );
       if (mounted) {
