@@ -3,6 +3,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:geocoding/geocoding.dart';
+
+enum searchDistances { none, km5, km10, km20, km50 }
 
 /// Simple HomeViewModel demonstrating MVVM with ChangeNotifier.
 /// Keeps auth/sign-out logic out of the UI.
@@ -20,6 +24,11 @@ class HomeViewModel extends ChangeNotifier {
   bool isLoadingEvents = false;
 
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  bool serviceEnabled = false;
+  LocationPermission permission = LocationPermission.denied;
+
+  searchDistances preferredDistance = searchDistances.km10;
 
   Future<void> signOut() async {
     _setLoading(true);
@@ -52,6 +61,21 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   Future<void> refresh() async {
+    // Establish geolocation services
+    // Check service enabled
+    serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      return;
+    }
+    // Check permissions
+    permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      return;
+    }
     // Ensure we yield to the event loop so this method never triggers
     // synchronous notifyListeners during widget build. A short zero-delay
     // gives the framework time to finish the current build pass.
@@ -99,6 +123,41 @@ class HomeViewModel extends ChangeNotifier {
         }
         return data;
       }).toList();
+      // Filter events based on preferred distance
+      for (var event in eventsFromToday) {
+        GeoPoint eventLocation = event['EventLocation'];
+        double eventLat = eventLocation.latitude;
+        double eventLon = eventLocation.longitude;
+        Position userPosition = await Geolocator.getCurrentPosition();
+        double distanceInMeters = Geolocator.distanceBetween(
+          userPosition.latitude,
+          userPosition.longitude,
+          eventLat,
+          eventLon,
+        );
+        double distanceInKm = distanceInMeters / 1000.0;
+        bool withinPreferredDistance = false;
+        switch (preferredDistance) {
+          case searchDistances.none:
+            withinPreferredDistance = true;
+            break;
+          case searchDistances.km5:
+            withinPreferredDistance = distanceInKm <= 5.0;
+            break;
+          case searchDistances.km10:
+            withinPreferredDistance = distanceInKm <= 10.0;
+            break;
+          case searchDistances.km20:
+            withinPreferredDistance = distanceInKm <= 20.0;
+            break;
+          case searchDistances.km50:
+            withinPreferredDistance = distanceInKm <= 50.0;
+            break;
+        }
+        if (!withinPreferredDistance) {
+          eventsFromToday.remove(event);
+        }
+      }
     } catch (e) {
       if (kDebugMode) debugPrint('Error loading events: $e');
       eventsFromToday = [];
@@ -119,5 +178,10 @@ class HomeViewModel extends ChangeNotifier {
   void _setLoading(bool v) {
     _isLoading = v;
     notifyListeners();
+  }
+
+  void setPreferredDistance(searchDistances newPreferredDistance) {
+    preferredDistance = newPreferredDistance;
+    refresh();
   }
 }
