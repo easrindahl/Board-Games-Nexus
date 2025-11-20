@@ -12,7 +12,7 @@ class UserService {
   static Stream<UserModel?> get currentUser {
     return FirebaseAuth.instance.authStateChanges().asyncMap((user) async {
       if (user == null) return null;
-      try { 
+      try {
         final doc = await _firestore.collection('Users').doc(user.uid).get();
         return doc.exists ? UserModel.fromDocument(doc) : null;
       } catch (e) {
@@ -69,8 +69,6 @@ class UserService {
       'tools': user.tools,
       'games': user.games,
       'address': user.address,
-      'latitude': user.latitude,
-      'longitude': user.longitude,
       'events': user.events,
     };
 

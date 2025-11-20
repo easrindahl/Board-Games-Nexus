@@ -4,7 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:geocoding/geocoding.dart';
+//import 'package:geocoding/geocoding.dart';
 
 enum searchDistances { none, km5, km10, km20, km50 }
 
@@ -124,38 +124,40 @@ class HomeViewModel extends ChangeNotifier {
         return data;
       }).toList();
       // Filter events based on preferred distance
-      for (var event in eventsFromToday) {
-        GeoPoint eventLocation = event['EventLocation'];
-        double eventLat = eventLocation.latitude;
-        double eventLon = eventLocation.longitude;
-        Position userPosition = await Geolocator.getCurrentPosition();
-        double distanceInMeters = Geolocator.distanceBetween(
-          userPosition.latitude,
-          userPosition.longitude,
-          eventLat,
-          eventLon,
-        );
-        double distanceInKm = distanceInMeters / 1000.0;
-        bool withinPreferredDistance = false;
-        switch (preferredDistance) {
-          case searchDistances.none:
-            withinPreferredDistance = true;
-            break;
-          case searchDistances.km5:
-            withinPreferredDistance = distanceInKm <= 5.0;
-            break;
-          case searchDistances.km10:
-            withinPreferredDistance = distanceInKm <= 10.0;
-            break;
-          case searchDistances.km20:
-            withinPreferredDistance = distanceInKm <= 20.0;
-            break;
-          case searchDistances.km50:
-            withinPreferredDistance = distanceInKm <= 50.0;
-            break;
-        }
-        if (!withinPreferredDistance) {
-          eventsFromToday.remove(event);
+      if (preferredDistance != searchDistances.none) {
+        for (var event in eventsFromToday) {
+          GeoPoint eventLocation = event['EventGeoPoint'];
+          double eventLat = eventLocation.latitude;
+          double eventLon = eventLocation.longitude;
+          Position userPosition = await Geolocator.getCurrentPosition();
+          double distanceInMeters = Geolocator.distanceBetween(
+            userPosition.latitude,
+            userPosition.longitude,
+            eventLat,
+            eventLon,
+          );
+          double distanceInKm = distanceInMeters / 1000.0;
+          bool withinPreferredDistance = false;
+          switch (preferredDistance) {
+            case searchDistances.none: // Redundant but flutter is cringe
+              withinPreferredDistance = true;
+              break;
+            case searchDistances.km5:
+              withinPreferredDistance = distanceInKm <= 5.0;
+              break;
+            case searchDistances.km10:
+              withinPreferredDistance = distanceInKm <= 10.0;
+              break;
+            case searchDistances.km20:
+              withinPreferredDistance = distanceInKm <= 20.0;
+              break;
+            case searchDistances.km50:
+              withinPreferredDistance = distanceInKm <= 50.0;
+              break;
+          }
+          if (!withinPreferredDistance) {
+            eventsFromToday.remove(event);
+          }
         }
       }
     } catch (e) {

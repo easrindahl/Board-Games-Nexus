@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:team4_group_project/viewmodels/home_viewmodel.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:geocoding/geocoding.dart';
+import 'package:team4_group_project/views/event_view.dart';
 
-/// UI moved into a `views/` file to match the sample structure.
+// UI moved into a `views/` file to match the sample structure.
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
 
@@ -45,31 +45,36 @@ class _HomeViewState extends State<HomeView> {
         children: [
           Consumer<HomeViewModel>(
             builder: (context, vm, _) {
-              if (vm.isLoading)
+              if (vm.isLoading) {
                 return Expanded(
                   child: const Center(child: CircularProgressIndicator()),
                 );
-              if (vm.error != null)
+              }
+              if (vm.error != null) {
                 return Expanded(
                   child: Center(child: Text('Error: ${vm.error}')),
                 );
-              if (!vm.serviceEnabled)
+              }
+              if (!vm.serviceEnabled) {
                 return Expanded(
                   child: const Center(
                     child: Text('Location services are disabled.'),
                   ),
                 );
+              }
               if (vm.permission == LocationPermission.denied ||
-                  vm.permission == LocationPermission.deniedForever)
+                  vm.permission == LocationPermission.deniedForever) {
                 return Expanded(
                   child: const Center(
                     child: Text('Location permissions are denied.'),
                   ),
                 );
-              if (vm.eventsFromToday.isEmpty)
+              }
+              if (vm.eventsFromToday.isEmpty) {
                 return Expanded(
                   child: const Center(child: Text('No events available.')),
                 );
+              }
               return Expanded(
                 child: ListView.builder(
                   itemCount: vm.eventsFromToday.length,
@@ -88,6 +93,13 @@ class _HomeViewState extends State<HomeView> {
                           '$timeStr',
                         ),
                         isThreeLine: true,
+                        onTap: () {
+                          // Show the event detail dialog when tapped.
+                          showDialog<void>(
+                            context: context,
+                            builder: (ctx) => EventViewDialog(event: event),
+                          );
+                        },
                       ),
                     );
                   },

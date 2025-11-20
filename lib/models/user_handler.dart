@@ -13,8 +13,9 @@ class UserModel {
   String photoUrl;
   String phone;
   String address;
-  double? latitude;
-  double? longitude;
+
+  GeoPoint? UserGeoPoint;
+
   Timestamp? createdAt;
   //I LOVE LISTS YAYYYYY (shouts out python lists)
   List<String>? tools;
@@ -29,8 +30,7 @@ class UserModel {
     this.photoUrl = '',
     this.phone = '',
     this.address = '',
-    this.latitude,
-    this.longitude,
+    this.UserGeoPoint,
     this.tools,
     this.games,
     this.events,
@@ -50,8 +50,7 @@ class UserModel {
       games: List<String>.from(data['games'] ?? []),
       events: List<EventModel>.from(data['events'] ?? []),
       address: data['address'] ?? '',
-      latitude: (data['latitude'] as num?)?.toDouble(),
-      longitude: (data['longitude'] as num?)?.toDouble(),
+      UserGeoPoint: data['UserGeoPoint'],
       createdAt: data['createdAt'] as Timestamp?,
     );
   }
@@ -66,8 +65,7 @@ class UserModel {
       'tools': tools,
       'games': games,
       'address': address,
-      'latitude': latitude,
-      'longitude': longitude,
+      'UserGeoPoint': UserGeoPoint,
       'events': events,
     };
 
@@ -135,6 +133,10 @@ class UserModel {
     return games;
   }
 
+  List<EventModel>? getEvents() {
+    return events;
+  }
+
   String getId() {
     return id;
   }
@@ -142,15 +144,17 @@ class UserModel {
   void deleteTool(String tool) {
     tools?.remove(tool);
   }
+
   void deleteGame(String game) {
     games?.remove(game);
   }
 
-  addEvent(EventModel event) {
+  void addEvent(EventModel event) {
     events ??= [];
     events!.add(event);
   }
-  removeEvent(EventModel event) {
+
+  void removeEvent(EventModel event) {
     events?.remove(event);
   }
 }
