@@ -94,7 +94,6 @@ class RemoteServices {
     return poll;
   }
 
-
   deleteEvent(String eventId) async {
     try {
       await _firestore.collection('Events').doc(eventId).delete();
@@ -102,7 +101,6 @@ class RemoteServices {
       print('Error deleting event: $e');
     }
   }
-
 
   Future<String?> createEvent(Map<String, dynamic> data) async {
     try {
@@ -123,15 +121,24 @@ class RemoteServices {
     try {
       final docRef = _firestore.collection('Events').doc(eventId);
       final snapshot = await docRef.get();
+      final userDocRef = _firestore.collection('Users').doc(userId);
+      final userSnapshot = await userDocRef.get();
+      if (!userSnapshot.exists) return false;
       if (!snapshot.exists) return false;
-  final attendees = List<String>.from(snapshot.data()?['attendees'] ?? []);
+      final attendees = List<String>.from(snapshot.data()?['attendees'] ?? []);
       if (attendees.contains(userId)) {
         await docRef.update({
-          'attendees': FieldValue.arrayRemove([userId])
+          'attendees': FieldValue.arrayRemove([userId]),
+        });
+        await userDocRef.update({
+          'events': FieldValue.arrayRemove([eventId]),
         });
       } else {
         await docRef.update({
-          'attendees': FieldValue.arrayUnion([userId])
+          'attendees': FieldValue.arrayUnion([userId]),
+        });
+        await userDocRef.update({
+          'events': FieldValue.arrayUnion([eventId]),
         });
       }
       return true;

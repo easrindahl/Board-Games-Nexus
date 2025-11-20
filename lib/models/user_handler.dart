@@ -142,15 +142,17 @@ class UserModel {
   void deleteTool(String tool) {
     tools?.remove(tool);
   }
+
   void deleteGame(String game) {
     games?.remove(game);
   }
 
-  addEvent(EventModel event) {
+  void addEvent(EventModel event) {
     events ??= [];
     events!.add(event);
   }
-  removeEvent(EventModel event) {
+
+  void removeEvent(EventModel event) {
     events?.remove(event);
   }
 }

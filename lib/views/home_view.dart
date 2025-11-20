@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:team4_group_project/viewmodels/home_viewmodel.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:team4_group_project/views/event_view.dart';
 
 /// UI moved into a `views/` file to match the sample structure.
 class HomeView extends StatefulWidget {
@@ -88,6 +89,13 @@ class _HomeViewState extends State<HomeView> {
                           '$timeStr',
                         ),
                         isThreeLine: true,
+                        onTap: () {
+                          // Show the event detail dialog when tapped.
+                          showDialog<void>(
+                            context: context,
+                            builder: (ctx) => EventViewDialog(event: event),
+                          );
+                        },
                       ),
                     );
                   },
