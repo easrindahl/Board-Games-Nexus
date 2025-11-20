@@ -1,6 +1,7 @@
 //models that contain class data and types for app.
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:geocoding/geocoding.dart';
 import 'poll_handler.dart';
 
 class EventModel {
@@ -12,6 +13,7 @@ class EventModel {
   String EventLocation;
   String Description;
   List<PollModel>? Polls;
+  GeoPoint? EventGeoPoint;
 
   EventModel({
     required this.EventId,
@@ -20,6 +22,7 @@ class EventModel {
     this.Description = '',
     this.EventLocation = '',
     this.Polls,
+    this.EventGeoPoint
   });
 
   factory EventModel.fromDocument(DocumentSnapshot doc) {
@@ -32,6 +35,7 @@ class EventModel {
       EventLocation: data['EventLocation'] ?? '',
       //will be List<Polls> when implimented
       Polls: List<PollModel>.from(data['Polls'] ?? {}),
+      EventGeoPoint: data['EventGeoPoint'],
       //events parsing to be added later
     );
   }
@@ -44,6 +48,7 @@ class EventModel {
       'Description': Description,
       'EventLocation': EventLocation,
       'Polls': Polls,
+      'EventGeoPoint': EventGeoPoint,
     };
 
     return map;
@@ -58,6 +63,7 @@ class EventModel {
       Description: data['Description'] ?? '',
       EventLocation: data['EventLocation'] ?? '',
       Polls: List<PollModel>.from(data['Polls'] ?? {}),
+      EventGeoPoint: data['EventGeoPoint'],
     );
   }
 
@@ -70,9 +76,17 @@ class EventModel {
     Timestamp EventTime,
     String EventLocation,
     List<String> Polls,
+    
   ) async {
     final collectionRef = _firestore.collection('Events');
     final batch = _firestore.batch();
+
+    //geo point builder
+    final location = await locationFromAddress(EventLocation);
+    final lon = location[0].longitude;
+    final lat = location[0].latitude;
+    final geoPoint = GeoPoint(lat, lon);
+
     // create a new doc reference so we can use the generated id
     final newDoc = collectionRef.doc();
     final data = {
@@ -84,6 +98,7 @@ class EventModel {
       'EventLocation': EventLocation,
       'Polls': Polls,
       'createdAt': FieldValue.serverTimestamp(),
+      'EventGeoPoint': geoPoint,
     };
 
     batch.set(newDoc, data);
