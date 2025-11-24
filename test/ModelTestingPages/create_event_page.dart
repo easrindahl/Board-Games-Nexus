@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import '../../lib/models/event_handler.dart';
+import 'package:team4_group_project/models/event_handler.dart';
 
 class CreateEventPage extends StatefulWidget {
   const CreateEventPage({super.key});
@@ -47,6 +47,7 @@ class _CreateEventPageState extends State<CreateEventPage> {
         _description,
         timestamp,
         _location,
+        [],
         [],
       );
       if (mounted) {

@@ -19,6 +19,23 @@ class _CreateEventViewState extends State<CreateEventView> {
   String _description = '';
   bool _loading = false;
   List<String> _attendees = [];
+  DateTime? _selectedDate;
+
+Future<void> _pickDate() async {
+  final result = await showDatePicker(
+    context: context,
+    initialDate: _selectedDate ?? DateTime.now(),
+    firstDate: DateTime(2020),
+    lastDate: DateTime(2100),
+  );
+
+  if (result != null) {
+    setState(() {
+      _selectedDate = result;
+      _date = "${result.year}-${result.month.toString().padLeft(2, '0')}-${result.day.toString().padLeft(2, '0')}";
+    });
+  }
+}
 
   Future<void> _pickTime() async {
     final result = await showTimePicker(
@@ -97,14 +114,24 @@ class _CreateEventViewState extends State<CreateEventView> {
                 onSaved: (v) => _title = v!.trim(),
               ),
               const SizedBox(height: 8),
-              TextFormField(
-                decoration: const InputDecoration(
-                  labelText: 'Date (YYYY-MM-DD)',
-                ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Enter a date' : null,
-                onSaved: (v) => _date = v!.trim(),
-              ),
+              GestureDetector(
+  onTap: _pickDate,
+  child: AbsorbPointer(
+    child: TextFormField(
+      decoration: const InputDecoration(
+        labelText: 'Date',
+        suffixIcon: Icon(Icons.calendar_month),
+      ),
+      controller: TextEditingController(
+        text: _selectedDate == null
+            ? ''
+            : "${_selectedDate!.year}-${_selectedDate!.month.toString().padLeft(2, '0')}-${_selectedDate!.day.toString().padLeft(2, '0')}",
+      ),
+      validator: (v) =>
+          (v == null || v.trim().isEmpty) ? 'Pick a date' : null,
+    ),
+  ),
+),
               const SizedBox(height: 8),
               Row(
                 children: [
