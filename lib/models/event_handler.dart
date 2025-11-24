@@ -14,6 +14,7 @@ class EventModel {
   String Description;
   List<PollModel>? Polls;
   GeoPoint? EventGeoPoint;
+  List<String>? Attendees;
 
   EventModel({
     required this.EventId,
@@ -23,6 +24,7 @@ class EventModel {
     this.EventLocation = '',
     this.Polls,
     this.EventGeoPoint,
+    this.Attendees,
   });
 
   factory EventModel.fromDocument(DocumentSnapshot doc) {
@@ -76,6 +78,7 @@ class EventModel {
     Timestamp EventTime,
     String EventLocation,
     List<String> Polls,
+    List<String> Attendees,
   ) async {
     final collectionRef = _firestore.collection('Events');
     final batch = _firestore.batch();
@@ -98,6 +101,7 @@ class EventModel {
       'Polls': Polls,
       'createdAt': FieldValue.serverTimestamp(),
       'EventGeoPoint': geoPoint,
+      'attendees': Attendees,
     };
 
     batch.set(newDoc, data);
@@ -129,7 +133,7 @@ class EventModel {
     return Polls;
   }
 
-  /*getAttendees() {
+  getAttendees() {
     return Attendees;
-  }*/
+  }
 }
