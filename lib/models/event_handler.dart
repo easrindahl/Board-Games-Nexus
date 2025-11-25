@@ -2,6 +2,7 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:team4_group_project/models/geo_handler.dart';
 import 'poll_handler.dart';
 
 class EventModel {
@@ -11,6 +12,8 @@ class EventModel {
   // Keep a single DateTime in the model (convert to/from Timestamp for Firestore)
   DateTime EventDateAndTime;
   String EventLocation;
+
+
   String Description;
   List<PollModel>? Polls;
   GeoPoint? EventGeoPoint;
@@ -38,6 +41,7 @@ class EventModel {
       //will be List<Polls> when implimented
       Polls: List<PollModel>.from(data['Polls'] ?? {}),
       EventGeoPoint: data['EventGeoPoint'],
+
       //events parsing to be added later
     );
   }
@@ -51,6 +55,7 @@ class EventModel {
       'EventLocation': EventLocation,
       'Polls': Polls,
       'EventGeoPoint': EventGeoPoint,
+
     };
 
     return map;
@@ -66,6 +71,7 @@ class EventModel {
       EventLocation: data['EventLocation'] ?? '',
       Polls: List<PollModel>.from(data['Polls'] ?? {}),
       EventGeoPoint: data['EventGeoPoint'],
+
     );
   }
 
@@ -77,28 +83,11 @@ class EventModel {
     String Description,
     Timestamp EventTime,
     String EventLocation,
-    List<Map<String, dynamic>> Polls, // AI-generated code: Changed from List<String> to support full poll objects
+    List<String> Polls,
     List<String> Attendees,
   ) async {
     final collectionRef = _firestore.collection('Events');
     final batch = _firestore.batch();
-
-    //geo point builder
-    // null safety for location geocoding
-    GeoPoint? geoPoint;
-    if (EventLocation.isNotEmpty) {
-      try {
-        final location = await locationFromAddress(EventLocation);
-        if (location.isNotEmpty) {
-          final lon = location[0].longitude;
-          final lat = location[0].latitude;
-          geoPoint = GeoPoint(lat, lon);
-        }
-      } catch (e) {
-        print('Error geocoding location: $e');
-        // Continue without geopoint if geocoding fails
-      }
-    }
 
     // create a new doc reference so we can use the generated id
     final newDoc = collectionRef.doc();
@@ -111,7 +100,7 @@ class EventModel {
       'EventLocation': EventLocation,
       'Polls': Polls,
       'createdAt': FieldValue.serverTimestamp(),
-      'EventGeoPoint': geoPoint, 
+      'EventGeoPoint': locationFromAddress(EventLocation),
       'attendees': Attendees,
     };
 
@@ -146,5 +135,9 @@ class EventModel {
 
   getAttendees() {
     return Attendees;
+  }
+  
+  getGeoPoint() {
+    return EventGeoPoint;
   }
 }
