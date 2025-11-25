@@ -22,6 +22,8 @@ class _EventViewDialogState extends State<EventViewDialog> {
   String? _currentUserId;
   Map<String, String> _attendeeNames = {};
   bool _loadingNames = false;
+  // Maintain a mutable copy of polls to reflect vote changes immediately
+  List<Map<String, dynamic>> _polls = [];
 
   @override
   void initState() {
@@ -30,6 +32,11 @@ class _EventViewDialogState extends State<EventViewDialog> {
     _attendees = raw != null
         ? raw.map((e) => e?.toString() ?? '').where((s) => s.isNotEmpty).toSet()
         : <String>{};
+    // copy polls list safely
+    final pollsRaw = widget.event['Polls'] as List<dynamic>?;
+    _polls = pollsRaw != null
+      ? pollsRaw.map((p) => Map<String, dynamic>.from(p as Map)).toList()
+      : <Map<String, dynamic>>[];
     // load current user id for button label/logic
     getCurrentUserId().then((id) {
       if (mounted) setState(() => _currentUserId = id);
@@ -43,13 +50,19 @@ class _EventViewDialogState extends State<EventViewDialog> {
     setState(() => _loadingNames = true);
     try {
       final remoteServices = RemoteServices();
-      final names = <String, String>{};
-      for (final userId in _attendees) {
+      // Provide immediate fallbacks so UI never shows Loading... 
+      final names = <String, String>{
+        for (final id in _attendees)
+          id: _attendeeNames[id] ?? id.substring(0, id.length >= 6 ? 6 : id.length)
+      };
+      // Fetch all users concurrently for speed
+      final futures = _attendees.map((userId) async {
         final user = await remoteServices.getUserData(userId);
-        if (user != null) {
-          names[userId] = user.name;
+        if (user != null && user.name.trim().isNotEmpty) {
+          names[userId] = user.name.trim();
         }
-      }
+      });
+      await Future.wait(futures);
       if (mounted) {
         setState(() {
           _attendeeNames = names;
@@ -193,15 +206,18 @@ class _EventViewDialogState extends State<EventViewDialog> {
                                 spacing: 8,
                                 runSpacing: 8,
                                 children: _attendees.map((userId) {
-                                  final name = _attendeeNames[userId] ?? 'Loading...';
+                                  final raw = _attendeeNames[userId];
+                                  final displayName = (raw != null && raw.trim().isNotEmpty)
+                                      ? raw.trim()
+                                      : userId.substring(0, userId.length >= 6 ? 6 : userId.length);
                                   return Chip(
                                     avatar: CircleAvatar(
                                       child: Text(
-                                        name.isNotEmpty ? name[0].toUpperCase() : '?',
+                                        displayName[0].toUpperCase(),
                                         style: const TextStyle(fontSize: 12),
                                       ),
                                     ),
-                                    label: Text(name),
+                                    label: Text(displayName),
                                   );
                                 }).toList(),
                               ),
@@ -213,7 +229,7 @@ class _EventViewDialogState extends State<EventViewDialog> {
                         Text(_error!, style: const TextStyle(color: Colors.red)),
                       ],
                       //! AI-generated code: Display polls section
-                      if (widget.event['Polls'] != null && (widget.event['Polls'] as List).isNotEmpty) ...[
+                      if (_polls.isNotEmpty) ...[
                         const SizedBox(height: 16),
                         const Divider(),
                         const SizedBox(height: 8),
@@ -228,11 +244,23 @@ class _EventViewDialogState extends State<EventViewDialog> {
                           ],
                         ),
                         const SizedBox(height: 12),
-                        ...(widget.event['Polls'] as List).map((poll) {
+                        ..._polls.asMap().entries.map((entry) {
+                          final idx = entry.key;
+                          final poll = entry.value;
                           return _PollWidget(
-                            poll: Map<String, dynamic>.from(poll),
+                            poll: poll,
                             eventId: widget.event['__docID'] as String? ?? widget.event['EventId'] as String? ?? '',
                             currentUserId: _currentUserId,
+                            onPollUpdated: (updated) {
+                              setState(() {
+                                _polls[idx] = updated;
+                                // also update original event map so external references (if reused) get latest
+                                final originalPolls = widget.event['Polls'] as List<dynamic>?;
+                                if (originalPolls != null && idx < originalPolls.length) {
+                                  originalPolls[idx] = updated;
+                                }
+                              });
+                            },
                           );
                         }).toList(),
                       ],
@@ -276,11 +304,13 @@ class _PollWidget extends StatefulWidget {
   final Map<String, dynamic> poll;
   final String eventId;
   final String? currentUserId;
+  final ValueChanged<Map<String, dynamic>>? onPollUpdated;
 
   const _PollWidget({
     required this.poll,
     required this.eventId,
     this.currentUserId,
+    this.onPollUpdated,
   });
 
   @override
@@ -323,6 +353,11 @@ class _PollWidgetState extends State<_PollWidget> {
             _localVotes?.remove(widget.currentUserId!);
             _localUserVote = null;
           });
+          // propagate update
+          widget.onPollUpdated?.call({
+            ...widget.poll,
+            'votes': Map<String, String>.from(_localVotes ?? {}),
+          });
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Vote removed')),
           );
@@ -340,6 +375,10 @@ class _PollWidgetState extends State<_PollWidget> {
             _localVotes ??= {};
             _localVotes![widget.currentUserId!] = option;
             _localUserVote = option;
+          });
+          widget.onPollUpdated?.call({
+            ...widget.poll,
+            'votes': Map<String, String>.from(_localVotes ?? {}),
           });
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(_localUserVote == null ? 'Vote submitted!' : 'Vote changed!')),

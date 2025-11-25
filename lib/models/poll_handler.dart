@@ -53,7 +53,7 @@ class PollModel {
         'PollName': PollName,
         'Options': Options,
         'multipleChoices': multipleChoices,
-        'Votes': {},
+        'votes': {},
         'createdAt': FieldValue.serverTimestamp(),
       };
 
