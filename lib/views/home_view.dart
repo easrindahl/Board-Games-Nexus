@@ -3,12 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:team4_group_project/viewmodels/home_viewmodel.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:team4_group_project/views/event_view.dart';
-
-import 'package:team4_group_project/main.dart';
-
-import 'package:team4_group_project/views/brightness_toggle.dart';
-
-import 'package:team4_group_project/theme.dart';
+import 'package:team4_group_project/theme_toggle.dart';
 
 // UI moved into a `views/` file to match the sample structure.
 class HomeView extends StatefulWidget {
@@ -46,7 +41,7 @@ class _HomeViewState extends State<HomeView> {
             tooltip: 'Sign Out',
           ),
 
-          ChangeThemeButtonWidget(),
+          theme_switch_widget(), //Adds theme switch next to the sign out button on the home page.
         ],
       ),
       body: Column(

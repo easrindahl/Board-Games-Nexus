@@ -1,19 +1,16 @@
 import 'package:flutter/material.dart';
 
-//---This to switch theme from Switch button----
-class ThemeProvider extends ChangeNotifier {
 
-  //-----Store the theme of our app--
-  ThemeMode themeMode = ThemeMode.dark;
+class ThemeViewModel extends ChangeNotifier {
 
-  //----If theme mode is equal to dark then we return True----
-  //-----isDarkMode--is the field we will use in our switch---
-  bool get isDarkMode => themeMode == ThemeMode.dark;
+  ThemeMode theme_mode = ThemeMode.dark;
+
+  bool get is_dark_mode => theme_mode == ThemeMode.dark;
 
 
-  void toggleTheme(bool isOn) {
+  void toggle_theme(bool is_on) {
 
-  themeMode = isOn ? ThemeMode.dark : ThemeMode.light;
+  theme_mode = is_on ? ThemeMode.dark : ThemeMode.light;
 
   notifyListeners();
   }

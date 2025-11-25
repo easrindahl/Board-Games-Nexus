@@ -1,19 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:team4_group_project/theme_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:team4_group_project/viewmodels/theme_viewmodel.dart';
 
 
-class ChangeThemeButtonWidget extends StatelessWidget {
+class theme_switch_widget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final themeProvider = Provider.of<ThemeProvider>(context);
+    final theme_provider = Provider.of<ThemeViewModel>(context);
 
     return Switch.adaptive(
-      //---isDarkMode to return if its dark or not--true or false--
-      value: themeProvider.isDarkMode,
+      value: theme_provider.is_dark_mode,
       onChanged: (value) {
-        final provider = Provider.of<ThemeProvider>(context, listen: false);
-        provider.toggleTheme(value);
+        final provider = Provider.of<ThemeViewModel>(context, listen: false);
+        provider.toggle_theme(value);
       },
     );
   }
