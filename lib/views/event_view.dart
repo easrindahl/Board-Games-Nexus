@@ -101,6 +101,8 @@ class _EventViewDialogState extends State<EventViewDialog> {
             // Load the name for the newly added attendee
             _loadAttendeeNames();
           }
+          // Propagate changes to the original event map so reopening shows updated list
+          widget.event['attendees'] = _attendees.toList();
         });
       } else {
         setState(() => _error = vm.error ?? 'Failed to update RSVP');

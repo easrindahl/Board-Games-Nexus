@@ -59,6 +59,7 @@ dependencies:
   http: ^1.2.0
 
   google_fonts:
+  flutter_datetime_picker_plus: ^2.2.0
 
 dev_dependencies:
   flutter_test:
