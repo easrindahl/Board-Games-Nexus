@@ -16,11 +16,7 @@ final appProviders = [
   ChangeNotifierProvider<EventViewModel>(create: (_) => EventViewModel()),
   ChangeNotifierProvider<SettingsViewModel>(create: (_) => SettingsViewModel()),
   ChangeNotifierProvider<CalendarViewModel>(create: (_) => CalendarViewModel()),
-  ChangeNotifierProvider<CreateEventViewModel>(
-    create: (_) => CreateEventViewModel(),
-  ),
+  ChangeNotifierProvider<CreateEventViewModel>(create: (_) => CreateEventViewModel()),
   ChangeNotifierProvider<UserHomeViewModel>(create: (_) => UserHomeViewModel()),
-
-  
   ChangeNotifierProvider<ThemeProvider>(create: (_) => ThemeProvider()),
 ];

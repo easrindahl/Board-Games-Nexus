@@ -10,12 +10,12 @@ class ThemeProvider extends ChangeNotifier {
   //-----isDarkMode--is the field we will use in our switch---
   bool get isDarkMode => themeMode == ThemeMode.dark;
 
-  //---implement ToggleTheme function----
+
   void toggleTheme(bool isOn) {
 
   themeMode = isOn ? ThemeMode.dark : ThemeMode.light;
 
-  //---notify material app to update UI----
   notifyListeners();
-}
+  }
+
 }

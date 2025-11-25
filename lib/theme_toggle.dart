@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 class ChangeThemeButtonWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    //----First we want to get the theme provider----
     final themeProvider = Provider.of<ThemeProvider>(context);
 
     return Switch.adaptive(
@@ -16,9 +15,6 @@ class ChangeThemeButtonWidget extends StatelessWidget {
         final provider = Provider.of<ThemeProvider>(context, listen: false);
         provider.toggleTheme(value);
       },
-      activeColor: themeProvider.isDarkMode ? Colors.purple : Colors.green,
-
     );
-
   }
 }

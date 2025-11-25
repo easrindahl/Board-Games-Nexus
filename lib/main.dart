@@ -31,17 +31,12 @@ class MyApp extends StatelessWidget {
 
     MaterialTheme theme = MaterialTheme(text_theme);
 
-    bool is_light_mode = false;
-
-    ThemeData light_theme = theme.light();
-    ThemeData dark_theme = theme.dark();
-
     final theme_provider = Provider.of<ThemeProvider>(context);
 
     return MaterialApp(
       title: 'not flutter demo',
-      theme: theme.dark(),
-      darkTheme: theme.light(),
+      theme: theme.light(),
+      darkTheme: theme.dark(),
       themeMode: theme_provider.themeMode,
       routes: {
         '/createEvent': (context) => const CreateEventView(title: 'Create Event'),
