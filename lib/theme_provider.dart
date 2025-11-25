@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import 'package:team4_group_project/theme.dart';
-
 //---This to switch theme from Switch button----
 class ThemeProvider extends ChangeNotifier {
 
@@ -20,20 +18,4 @@ class ThemeProvider extends ChangeNotifier {
   //---notify material app to update UI----
   notifyListeners();
 }
-
 }
-
-//---------------Themes settings here-----------
-/*class MyThemes {
-
-  //-------------DARK THEME SETTINGS----
-   static final darkTheme = ThemeData.dark(),
-
-
-  //-------------light THEME SETTINGS----
-  static final lightTheme = ThemeData(
-    scaffoldBackgroundColor: Colors.white,
-    //colorScheme:  ColorScheme.light(),
-  );
-
-}*/
