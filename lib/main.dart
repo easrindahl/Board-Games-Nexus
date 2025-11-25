@@ -25,7 +25,7 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
 
-    TextTheme text_theme = create_text_theme(context, "Anaheim", "Vibes");
+    TextTheme text_theme = create_text_theme(context, "Playfair Display", "Pacifico");
 
     MaterialTheme theme = MaterialTheme(text_theme);
 
