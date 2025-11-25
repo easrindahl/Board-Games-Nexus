@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -60,35 +61,69 @@ class CalendarViewModel extends ChangeNotifier {
     });
 
     try {
-      final String dateString = day.toIso8601String().split('T')[0];
+      final DateTime selectedDayStart = day.copyWith(
+        hour: 0,
+        minute: 0,
+        second: 0,
+        millisecond: 0,
+        microsecond: 0,
+      );
+      final DateTime tomorrowStart = selectedDayStart.add(
+        const Duration(days: 1),
+      );
+
+      final String? currentUserId = FirebaseAuth.instance.currentUser?.uid;
 
       final QuerySnapshot snapshot = await _firestore
           .collection('Events')
-          .where('EventDate', isEqualTo: dateString)
+          .where('attendees', arrayContains: currentUserId.toString())
           .get();
 
-      final List<Map<String, dynamic>> loaded = snapshot.docs.map((doc) {
-        final data = doc.data() as Map<String, dynamic>;
-        data['__docID'] = doc.id;
-
-        // compute a user-friendly time string for the view to consume
-        final eventTime = data['EventTime'];
-        String timeStr = '';
-        try {
-          if (eventTime is Timestamp) {
-            final dt = eventTime.toDate();
-            timeStr = _formatTime12Hour(dt);
-          } else if (eventTime is String) {
-            // attempt to parse ISO or timestamp-like strings
-            final dt = DateTime.tryParse(eventTime);
-            if (dt != null) timeStr = _formatTime12Hour(dt);
-          }
-        } catch (_) {
-          timeStr = '';
+      // Filter date range locally
+      // Use a for-loop to avoid concurrent modification errors
+      final List<Map<String, dynamic>> loaded = [];
+      for (final doc in snapshot.docs) {
+        final data = Map<String, dynamic>.from(
+          doc.data() as Map<String, dynamic>,
+        );
+        final eventTime = data['EventDateAndTime'];
+        // Convert various time formats to DateTime
+        DateTime? eventDateTime;
+        if (eventTime is DateTime) {
+          eventDateTime = eventTime;
+        } else if (eventTime is Timestamp) {
+          eventDateTime = eventTime.toDate();
+        } else if (eventTime is String) {
+          eventDateTime = DateTime.tryParse(eventTime);
+        } else {
+          throw Exception('Unknown EventDateAndTime type');
         }
-        data['timeStr'] = timeStr;
-        return data;
-      }).toList();
+
+        if (eventDateTime != null) {
+          final isInRange =
+              eventDateTime.isAfter(selectedDayStart) &&
+              eventDateTime.isBefore(tomorrowStart);
+          debugPrint(
+            '    DateTime check: $isInRange (after start: ${eventDateTime.isAfter(selectedDayStart)}, before end: ${eventDateTime.isBefore(tomorrowStart)})',
+          );
+
+          if (isInRange) {
+            data['__docID'] = doc.id;
+
+            // compute a user-friendly time string for the view to consume
+            String timeStr = '';
+            try {
+              timeStr = _formatTime12Hour(eventDateTime);
+            } catch (_) {
+              timeStr = '';
+            }
+            data['timeStr'] = timeStr;
+            loaded.add(data);
+          }
+        } else {
+          debugPrint('    ❌ Skipped: EventDateAndTime could not be parsed');
+        }
+      }
 
       eventsForSelectedDay = loaded;
     } catch (e) {
