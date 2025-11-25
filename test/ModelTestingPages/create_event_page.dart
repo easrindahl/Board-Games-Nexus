@@ -48,6 +48,7 @@ class _CreateEventPageState extends State<CreateEventPage> {
         timestamp,
         _location,
         [],
+        [],
       );
       if (mounted) {
         ScaffoldMessenger.of(

@@ -2,7 +2,6 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'event_handler.dart';
 
 class UserModel {
   String id;
@@ -20,7 +19,7 @@ class UserModel {
   //I LOVE LISTS YAYYYYY (shouts out python lists)
   List<String>? tools;
   List<String>? games;
-  List<EventModel>? events;
+  List<String>? events; // Event IDs, not EventModel objects
 
   UserModel({
     required this.id,
@@ -48,7 +47,8 @@ class UserModel {
       phone: data['phone'] ?? '',
       tools: List<String>.from(data['tools'] ?? []),
       games: List<String>.from(data['games'] ?? []),
-      events: List<EventModel>.from(data['events'] ?? []),
+      // Events field contains event IDs (strings), not EventModel objects
+      events: (data['events'] as List<dynamic>?)?.map((e) => e.toString()).toList().cast<String>(),
       address: data['address'] ?? '',
       UserGeoPoint: data['UserGeoPoint'],
       createdAt: data['createdAt'] as Timestamp?,
@@ -133,7 +133,7 @@ class UserModel {
     return games;
   }
 
-  List<EventModel>? getEvents() {
+  List<String>? getEvents() {
     return events;
   }
 
@@ -149,12 +149,12 @@ class UserModel {
     games?.remove(game);
   }
 
-  void addEvent(EventModel event) {
+  void addEvent(String eventId) {
     events ??= [];
-    events!.add(event);
+    events!.add(eventId);
   }
 
-  void removeEvent(EventModel event) {
-    events?.remove(event);
+  void removeEvent(String eventId) {
+    events?.remove(eventId);
   }
 }

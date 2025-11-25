@@ -2,6 +2,7 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:geocoding/geocoding.dart';
+import 'package:team4_group_project/models/geo_handler.dart';
 import 'poll_handler.dart';
 
 class EventModel {
@@ -11,6 +12,8 @@ class EventModel {
   // Keep a single DateTime in the model (convert to/from Timestamp for Firestore)
   DateTime EventDateAndTime;
   String EventLocation;
+
+
   String Description;
   List<PollModel>? Polls;
   GeoPoint? EventGeoPoint;
@@ -38,6 +41,7 @@ class EventModel {
       //will be List<Polls> when implimented
       Polls: List<PollModel>.from(data['Polls'] ?? {}),
       EventGeoPoint: data['EventGeoPoint'],
+
       //events parsing to be added later
     );
   }
@@ -51,6 +55,7 @@ class EventModel {
       'EventLocation': EventLocation,
       'Polls': Polls,
       'EventGeoPoint': EventGeoPoint,
+
     };
 
     return map;
@@ -66,6 +71,7 @@ class EventModel {
       EventLocation: data['EventLocation'] ?? '',
       Polls: List<PollModel>.from(data['Polls'] ?? {}),
       EventGeoPoint: data['EventGeoPoint'],
+
     );
   }
 
@@ -76,17 +82,11 @@ class EventModel {
     DateTime EventDateAndTime,
     String Description,
     String EventLocation,
-    List<String> Polls,
+    List<Map<String, dynamic>> Polls,
     List<String> Attendees,
   ) async {
     final collectionRef = _firestore.collection('Events');
     final batch = _firestore.batch();
-
-    //geo point builder
-    final location = await locationFromAddress(EventLocation);
-    final lon = location[0].longitude;
-    final lat = location[0].latitude;
-    final geoPoint = GeoPoint(lat, lon);
 
     // create a new doc reference so we can use the generated id
     final newDoc = collectionRef.doc();
@@ -98,7 +98,7 @@ class EventModel {
       'EventLocation': EventLocation,
       'Polls': Polls,
       'createdAt': FieldValue.serverTimestamp(),
-      'EventGeoPoint': geoPoint,
+      'EventGeoPoint': locationFromAddress(EventLocation),
       'attendees': Attendees,
     };
 
@@ -133,5 +133,9 @@ class EventModel {
 
   getAttendees() {
     return Attendees;
+  }
+  
+  getGeoPoint() {
+    return EventGeoPoint;
   }
 }
