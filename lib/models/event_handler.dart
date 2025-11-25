@@ -1,8 +1,8 @@
 //models that contain class data and types for app.
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import 'package:geocoding/geocoding.dart';
-import 'package:team4_group_project/models/geo_handler.dart';
 import 'poll_handler.dart';
 
 class EventModel {
@@ -12,7 +12,6 @@ class EventModel {
   // Keep a single DateTime in the model (convert to/from Timestamp for Firestore)
   DateTime EventDateAndTime;
   String EventLocation;
-
 
   String Description;
   List<PollModel>? Polls;
@@ -35,7 +34,17 @@ class EventModel {
     return EventModel(
       EventId: doc.id,
       Title: data['Title'] ?? '',
-      EventDateAndTime: data['EventDate'] as DateTime,
+      // Normalize stored timestamp to a Dart local DateTime
+      EventDateAndTime: () {
+        final raw = data['EventDateAndTime'];
+        if (raw is Timestamp) return raw.toDate().toLocal();
+        if (raw is DateTime) return raw.isUtc ? raw.toLocal() : raw;
+        if (raw is String) {
+          final parsed = DateTime.tryParse(raw);
+          if (parsed != null) return parsed.isUtc ? parsed.toLocal() : parsed;
+        }
+        return DateTime.now();
+      }(),
       Description: data['Description'] ?? '',
       EventLocation: data['EventLocation'] ?? '',
       //will be List<Polls> when implimented
@@ -50,12 +59,12 @@ class EventModel {
     final map = <String, dynamic>{
       'EventId': EventId,
       'Title': Title,
-      'EventDate': EventDateAndTime,
+      // Store as Firestore Timestamp (UTC instant) for consistent querying
+      'EventDateAndTime': Timestamp.fromDate(EventDateAndTime.toUtc()),
       'Description': Description,
       'EventLocation': EventLocation,
       'Polls': Polls,
       'EventGeoPoint': EventGeoPoint,
-
     };
 
     return map;
@@ -66,12 +75,20 @@ class EventModel {
     return EventModel(
       EventId: data['EventId'] ?? '',
       Title: data['Title'] ?? '',
-      EventDateAndTime: data['EventDate'] as DateTime,
+      EventDateAndTime: () {
+        final raw = data['EventDateAndTime'] ?? data['EventDate'];
+        if (raw is Timestamp) return raw.toDate().toLocal();
+        if (raw is DateTime) return raw.isUtc ? raw.toLocal() : raw;
+        if (raw is String) {
+          final parsed = DateTime.tryParse(raw);
+          if (parsed != null) return parsed.isUtc ? parsed.toLocal() : parsed;
+        }
+        return DateTime.now();
+      }(),
       Description: data['Description'] ?? '',
       EventLocation: data['EventLocation'] ?? '',
       Polls: List<PollModel>.from(data['Polls'] ?? {}),
       EventGeoPoint: data['EventGeoPoint'],
-
     );
   }
 
@@ -90,15 +107,33 @@ class EventModel {
 
     // create a new doc reference so we can use the generated id
     final newDoc = collectionRef.doc();
+    // Resolve geocoding (may return multiple locations) and convert to a
+    // Firestore GeoPoint. We must await the geocoding call here so we don't
+    // store a Future in the document (which caused the "invalid argument:
+    // instance of Future<List<Location>>" error).
+    GeoPoint? geoPoint;
+    try {
+      final locations = await locationFromAddress(EventLocation);
+      if (locations.isNotEmpty) {
+        final loc = locations.first;
+        geoPoint = GeoPoint(loc.latitude, loc.longitude);
+      }
+    } catch (e) {
+      // If geocoding fails, leave geoPoint null and continue — we don't want
+      // the whole create operation to fail for a missing geo lookup.
+      if (kDebugMode) print('Geocoding failed: $e');
+      geoPoint = null;
+    }
+
     final data = {
       'EventId': newDoc.id,
       'Title': Title,
-      'EventDateAndTime': EventDateAndTime,
+      'EventDateAndTime': Timestamp.fromDate(EventDateAndTime),
       'Description': Description,
       'EventLocation': EventLocation,
       'Polls': Polls,
       'createdAt': FieldValue.serverTimestamp(),
-      'EventGeoPoint': locationFromAddress(EventLocation),
+      'EventGeoPoint': geoPoint,
       'attendees': Attendees,
     };
 
@@ -134,7 +169,7 @@ class EventModel {
   getAttendees() {
     return Attendees;
   }
-  
+
   getGeoPoint() {
     return EventGeoPoint;
   }

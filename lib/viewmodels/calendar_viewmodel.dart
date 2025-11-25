@@ -61,13 +61,10 @@ class CalendarViewModel extends ChangeNotifier {
     });
 
     try {
-      final DateTime selectedDayStart = day.copyWith(
-        hour: 0,
-        minute: 0,
-        second: 0,
-        millisecond: 0,
-        microsecond: 0,
-      );
+      // Use local-midnight boundaries for the selected day to match the
+      // user's local calendar expectations. Constructing a new DateTime
+      // from year/month/day produces a local midnight.
+      final DateTime selectedDayStart = DateTime(day.year, day.month, day.day);
       final DateTime tomorrowStart = selectedDayStart.add(
         const Duration(days: 1),
       );
@@ -87,24 +84,32 @@ class CalendarViewModel extends ChangeNotifier {
           doc.data() as Map<String, dynamic>,
         );
         final eventTime = data['EventDateAndTime'];
-        // Convert various time formats to DateTime
+        // Convert various stored formats to a local DateTime for comparison
         DateTime? eventDateTime;
         if (eventTime is DateTime) {
-          eventDateTime = eventTime;
+          eventDateTime = eventTime.isUtc ? eventTime.toLocal() : eventTime;
         } else if (eventTime is Timestamp) {
-          eventDateTime = eventTime.toDate();
+          eventDateTime = eventTime.toDate().toLocal();
         } else if (eventTime is String) {
-          eventDateTime = DateTime.tryParse(eventTime);
+          final parsed = DateTime.tryParse(eventTime);
+          if (parsed != null)
+            eventDateTime = parsed.isUtc ? parsed.toLocal() : parsed;
         } else {
-          throw Exception('Unknown EventDateAndTime type');
+          // Unknown format: skip this event rather than crashing
+          debugPrint(
+            '    ❌ Skipped: Unknown EventDateAndTime type (${eventTime.runtimeType})',
+          );
+          continue;
         }
 
         if (eventDateTime != null) {
-          final isInRange =
-              eventDateTime.isAfter(selectedDayStart) &&
+          // include events that are at or after the start and strictly before the next day
+          final bool isInRange =
+              (eventDateTime.isAtSameMomentAs(selectedDayStart) ||
+                  eventDateTime.isAfter(selectedDayStart)) &&
               eventDateTime.isBefore(tomorrowStart);
           debugPrint(
-            '    DateTime check: $isInRange (after start: ${eventDateTime.isAfter(selectedDayStart)}, before end: ${eventDateTime.isBefore(tomorrowStart)})',
+            '    DateTime check: $isInRange (event: ${eventDateTime.toIso8601String()}, start: ${selectedDayStart.toIso8601String()}, end: ${tomorrowStart.toIso8601String()})',
           );
 
           if (isInRange) {

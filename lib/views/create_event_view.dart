@@ -4,19 +4,21 @@ import 'package:team4_group_project/models/event_handler.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter_typeahead/flutter_typeahead.dart';
-import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart';
 
 Future<List<String>> _fetchAddressSuggestions(String input) async {
   if (input.isEmpty) return [];
 
   // Build the Nominatim URL
   final url = Uri.parse(
-    "https://nominatim.openstreetmap.org/search?q=$input&format=json&addressdetails=1&limit=5"
+    "https://nominatim.openstreetmap.org/search?q=$input&format=json&addressdetails=1&limit=5",
   );
 
-  final response = await http.get(url, headers: {
-    "User-Agent": "Team4GroupProjectApp" // Nominatim requires a User-Agent
-  });
+  final response = await http.get(
+    url,
+    headers: {
+      "User-Agent": "Team4GroupProjectApp", // Nominatim requires a User-Agent
+    },
+  );
 
   if (response.statusCode != 200) return [];
 
@@ -26,18 +28,12 @@ Future<List<String>> _fetchAddressSuggestions(String input) async {
   return data.map<String>((item) => item['display_name'] as String).toList();
 }
 
-
-
 class CreateEventView extends StatefulWidget {
   final String title;
   const CreateEventView({super.key, required this.title});
 
   @override
   State<CreateEventView> createState() => _CreateEventViewState();
-
-
-
-  
 }
 
 class _CreateEventViewState extends State<CreateEventView> {
@@ -49,11 +45,14 @@ class _CreateEventViewState extends State<CreateEventView> {
   String _description = '';
   bool _loading = false;
   List<String> _attendees = [];
-  
+
   //! AI-generated code: Poll creation fields
   final List<Map<String, dynamic>> _polls = [];
   final _pollNameController = TextEditingController();
-  final List<TextEditingController> _optionControllers = [TextEditingController(), TextEditingController()];
+  final List<TextEditingController> _optionControllers = [
+    TextEditingController(),
+    TextEditingController(),
+  ];
 
   @override
   void dispose() {
@@ -63,8 +62,8 @@ class _CreateEventViewState extends State<CreateEventView> {
     }
     super.dispose();
   }
-DateTime? _selectedDate; // add this at the top if not already
 
+  DateTime? _selectedDate; // add this at the top if not already
 
   Future<void> _pickDate() async {
     final result = await showDatePicker(
@@ -97,11 +96,15 @@ DateTime? _selectedDate; // add this at the top if not already
                 TextField(
                   controller: _pollNameController,
                   decoration: const InputDecoration(
-                    labelText: 'Poll Question (e.g., "What game should we play?")',
+                    labelText:
+                        'Poll Question (e.g., "What game should we play?")',
                   ),
                 ),
                 const SizedBox(height: 16),
-                const Text('Options:', style: TextStyle(fontWeight: FontWeight.bold)),
+                const Text(
+                  'Options:',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
                 const SizedBox(height: 8),
                 ..._optionControllers.asMap().entries.map((entry) {
                   int idx = entry.key;
@@ -163,11 +166,12 @@ DateTime? _selectedDate; // add this at the top if not already
                     .map((c) => c.text.trim())
                     .where((s) => s.isNotEmpty)
                     .toList();
-                
+
                 if (pollName.isNotEmpty && options.length >= 2) {
                   setState(() {
                     _polls.add({
-                      'PollId': DateTime.now().millisecondsSinceEpoch.toString(),
+                      'PollId': DateTime.now().millisecondsSinceEpoch
+                          .toString(),
                       'PollName': pollName,
                       'Options': options,
                       'multipleChoices': false,
@@ -182,7 +186,11 @@ DateTime? _selectedDate; // add this at the top if not already
                   Navigator.of(context).pop();
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Please enter a question and at least 2 options')),
+                    const SnackBar(
+                      content: Text(
+                        'Please enter a question and at least 2 options',
+                      ),
+                    ),
                   );
                 }
               },
@@ -200,7 +208,6 @@ DateTime? _selectedDate; // add this at the top if not already
       _polls.removeAt(index);
     });
   }
-
 
   Future<void> _createEvent() async {
     if (!_formKey.currentState!.validate()) return;
@@ -262,24 +269,6 @@ DateTime? _selectedDate; // add this at the top if not already
                 onSaved: (v) => _title = v!.trim(),
               ),
               const SizedBox(height: 8),
-              GestureDetector(
-  onTap: _pickDate,
-  child: AbsorbPointer(
-    child: TextFormField(
-      decoration: const InputDecoration(
-        labelText: 'Date',
-        suffixIcon: Icon(Icons.calendar_month),
-      ),
-      controller: TextEditingController(
-        text: _selectedDate == null
-            ? ''
-            : "${_selectedDate!.year}-${_selectedDate!.month.toString().padLeft(2, '0')}-${_selectedDate!.day.toString().padLeft(2, '0')}",
-      ),
-      validator: (v) =>
-          (v == null || v.trim().isEmpty) ? 'Pick a date' : null,
-    ),
-  ),
-),
               Row(
                 children: [
                   Expanded(
@@ -309,27 +298,26 @@ DateTime? _selectedDate; // add this at the top if not already
               ),
               const SizedBox(height: 8),
               TypeAheadFormField<String>(
-               textFieldConfiguration: TextFieldConfiguration(
-                decoration: const InputDecoration(labelText: 'Location'),
-      controller: TextEditingController(text: _location),
-    onChanged: (value) => _location = value,
-  ),
-  suggestionsCallback: (pattern) async {
-    return await _fetchAddressSuggestions(pattern);
-  },
-  itemBuilder: (context, suggestion) {
-    return ListTile(title: Text(suggestion));
-  },
-  onSuggestionSelected: (suggestion) {
-    setState(() {
-      _location = suggestion;
-    });
-  },
-  validator: (v) =>
-      (v == null || v.trim().isEmpty) ? 'Enter a location' : null,
-  onSaved: (v) => _location = v!.trim(),
-),
-
+                textFieldConfiguration: TextFieldConfiguration(
+                  decoration: const InputDecoration(labelText: 'Location'),
+                  controller: TextEditingController(text: _location),
+                  onChanged: (value) => _location = value,
+                ),
+                suggestionsCallback: (pattern) async {
+                  return await _fetchAddressSuggestions(pattern);
+                },
+                itemBuilder: (context, suggestion) {
+                  return ListTile(title: Text(suggestion));
+                },
+                onSuggestionSelected: (suggestion) {
+                  setState(() {
+                    _location = suggestion;
+                  });
+                },
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? 'Enter a location' : null,
+                onSaved: (v) => _location = v!.trim(),
+              ),
 
               const SizedBox(height: 8),
               TextFormField(
@@ -362,7 +350,9 @@ DateTime? _selectedDate; // add this at the top if not already
                     margin: const EdgeInsets.only(bottom: 8),
                     child: ListTile(
                       title: Text(poll['PollName'] as String),
-                      subtitle: Text('${(poll['Options'] as List).length} options'),
+                      subtitle: Text(
+                        '${(poll['Options'] as List).length} options',
+                      ),
                       trailing: IconButton(
                         icon: const Icon(Icons.delete),
                         onPressed: () => _removePoll(idx),
