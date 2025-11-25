@@ -83,7 +83,7 @@ class EventModel {
     String Description,
     Timestamp EventTime,
     String EventLocation,
-    List<String> Polls,
+    List<Map<String, dynamic>> Polls,
     List<String> Attendees,
   ) async {
     final collectionRef = _firestore.collection('Events');
