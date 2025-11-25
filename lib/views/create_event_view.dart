@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:team4_group_project/models/event_handler.dart';
+import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart';
 
 class CreateEventView extends StatefulWidget {
   final String title;
@@ -20,6 +21,15 @@ class _CreateEventViewState extends State<CreateEventView> {
   bool _loading = false;
   List<String> _attendees = [];
 
+  Future<void> _pickDate() async {
+    final result = await showDatePicker(
+      context: context,
+      firstDate: DateTime.now(),
+      lastDate: DateTime(3000),
+    );
+    if (result != null) setState(() => _date = result.toIso8601String());
+  }
+
   Future<void> _pickTime() async {
     final result = await showTimePicker(
       context: context,
@@ -34,33 +44,24 @@ class _CreateEventViewState extends State<CreateEventView> {
 
     setState(() => _loading = true);
     try {
-      Timestamp timestamp;
-      if (_time != null) {
-        // Parse the date string (expected YYYY-MM-DD). If parsing fails,
-        // fall back to today.
-        DateTime parsedDate;
-        try {
-          parsedDate = DateTime.parse(_date);
-        } catch (_) {
-          parsedDate = DateTime.now();
-        }
-        final combined = DateTime(
+      DateTime eventDateTime;
+      if (_date.isNotEmpty && _time != null) {
+        final parsedDate = DateTime.parse(_date);
+        eventDateTime = DateTime(
           parsedDate.year,
           parsedDate.month,
           parsedDate.day,
           _time!.hour,
           _time!.minute,
         );
-        timestamp = Timestamp.fromDate(combined.toUtc());
       } else {
-        timestamp = Timestamp.now();
+        eventDateTime = DateTime.now();
       }
 
       await EventModel.CreateEvent(
         _title,
-        _date,
+        eventDateTime,
         _description,
-        timestamp,
         _location,
         _attendees,
         [],
@@ -97,13 +98,16 @@ class _CreateEventViewState extends State<CreateEventView> {
                 onSaved: (v) => _title = v!.trim(),
               ),
               const SizedBox(height: 8),
-              TextFormField(
-                decoration: const InputDecoration(
-                  labelText: 'Date (YYYY-MM-DD)',
-                ),
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Enter a date' : null,
-                onSaved: (v) => _date = v!.trim(),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(_date.isNotEmpty ? _date : 'No date selected'),
+                  ),
+                  TextButton(
+                    onPressed: _pickDate,
+                    child: const Text('Pick Date'),
+                  ),
+                ],
               ),
               const SizedBox(height: 8),
               Row(
@@ -121,7 +125,6 @@ class _CreateEventViewState extends State<CreateEventView> {
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
               TextFormField(
                 decoration: const InputDecoration(labelText: 'Location'),
                 onSaved: (v) => _location = v?.trim() ?? '',

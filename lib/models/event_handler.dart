@@ -73,9 +73,8 @@ class EventModel {
 
   static Future<void> CreateEvent(
     String Title,
-    String EventDate,
+    DateTime EventDateAndTime,
     String Description,
-    Timestamp EventTime,
     String EventLocation,
     List<String> Polls,
     List<String> Attendees,
@@ -94,9 +93,8 @@ class EventModel {
     final data = {
       'EventId': newDoc.id,
       'Title': Title,
-      'EventDate': EventDate,
+      'EventDateAndTime': EventDateAndTime,
       'Description': Description,
-      'EventTime': EventTime,
       'EventLocation': EventLocation,
       'Polls': Polls,
       'createdAt': FieldValue.serverTimestamp(),
