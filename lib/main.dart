@@ -11,6 +11,8 @@ import 'package:team4_group_project/providers/app_providers.dart';
 import 'package:team4_group_project/theme.dart';
 import 'package:team4_group_project/util.dart';
 
+import 'package:team4_group_project/views/home_view.dart';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -27,9 +29,15 @@ class MyApp extends StatelessWidget {
 
     MaterialTheme theme = MaterialTheme(text_theme);
 
+    bool is_light_mode = false;
+
+    ThemeData light_theme = theme.light();
+    ThemeData dark_theme = theme.dark();
+
     return MaterialApp(
       title: 'not flutter demo',
-      theme: theme.dark(),
+      theme: is_light_mode ? dark_theme : light_theme,
+      darkTheme: theme.light(),
       routes: {
         '/createEvent': (context) => const CreateEventView(title: 'Create Event'),
         '/settings': (context) => const SettingsView(),

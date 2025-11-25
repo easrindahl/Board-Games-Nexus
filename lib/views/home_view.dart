@@ -4,6 +4,12 @@ import 'package:team4_group_project/viewmodels/home_viewmodel.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:team4_group_project/views/event_view.dart';
 
+import 'package:team4_group_project/main.dart';
+
+import 'package:team4_group_project/views/brightness_toggle.dart';
+
+import 'package:team4_group_project/theme.dart';
+
 // UI moved into a `views/` file to match the sample structure.
 class HomeView extends StatefulWidget {
   const HomeView({super.key});
@@ -38,6 +44,15 @@ class _HomeViewState extends State<HomeView> {
               context.read<HomeViewModel>().signOut();
             },
             tooltip: 'Sign Out',
+          ),
+
+          Switch(
+            value: is_light_mode,
+            onChanged: (value) {
+              setState(() {
+                is_light_mode = value;
+              });
+            },
           ),
         ],
       ),
