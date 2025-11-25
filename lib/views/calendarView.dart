@@ -22,6 +22,7 @@ class CalendarView extends StatefulWidget {
 
 class _CalendarViewState extends State<CalendarView> {
   bool _hasLoaded = false;
+  bool _calendarExpanded = true;
 
   @override
   void initState() {
@@ -74,22 +75,51 @@ class _CalendarViewState extends State<CalendarView> {
             },
           ),
           const SizedBox(height: 10),
-          TableCalendar(
-            locale: 'en_US',
-            headerStyle: const HeaderStyle(
-              formatButtonVisible: false,
-              titleCentered: true,
+                    // Calendar Toggle Header
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.calendar_today),
+              title: const Text('Calendar', style: TextStyle(fontWeight: FontWeight.bold)),
+              trailing: IconButton(
+                icon: Icon(_calendarExpanded ? Icons.expand_less : Icons.expand_more),
+                onPressed: () {
+                  setState(() {
+                    _calendarExpanded = !_calendarExpanded;
+                  });
+                },
+              ),
+              onTap: () {
+                setState(() {
+                  _calendarExpanded = !_calendarExpanded;
+                });
+              },
             ),
-            availableGestures: AvailableGestures.all,
-            selectedDayPredicate: (day) =>
-                isSameDay(day, context.watch<CalendarViewModel>().today),
-            focusedDay: context.watch<CalendarViewModel>().focusedDay,
-            firstDay: DateTime.utc(2015, 10, 22),
-            lastDay: DateTime.utc(2030, 10, 22),
-            onDaySelected: _onDaySelected,
           ),
-
-          const SizedBox(height: 30),
+          
+          // Collapsible Calendar
+          if (_calendarExpanded) ...[
+            const SizedBox(height: 10),
+            Consumer<CalendarViewModel>(
+              builder: (context, vm, _) {
+                return TableCalendar(
+                  locale: 'en_US',
+                  headerStyle: const HeaderStyle(
+                    formatButtonVisible: false,
+                    titleCentered: true,
+                  ),
+                  availableGestures: AvailableGestures.all,
+                  selectedDayPredicate: (day) => isSameDay(day, vm.today),
+                  focusedDay: vm.focusedDay,
+                  firstDay: DateTime.utc(2015, 10, 22),
+                  lastDay: DateTime.utc(2030, 10, 22),
+                  onDaySelected: _onDaySelected,
+                );
+              },
+            ),
+            const SizedBox(height: 20),
+          ] else ...[
+            const SizedBox(height: 20),
+          ],
           Consumer<CalendarViewModel>(
             builder: (context, vm, _) {
               if (vm.isLoadingEvents) return const CircularProgressIndicator();

@@ -1,7 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:team4_group_project/models/event_handler.dart';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:flutter_typeahead/flutter_typeahead.dart';
 import 'package:flutter_datetime_picker_plus/flutter_datetime_picker_plus.dart';
+
+Future<List<String>> _fetchAddressSuggestions(String input) async {
+  if (input.isEmpty) return [];
+
+  // Build the Nominatim URL
+  final url = Uri.parse(
+    "https://nominatim.openstreetmap.org/search?q=$input&format=json&addressdetails=1&limit=5"
+  );
+
+  final response = await http.get(url, headers: {
+    "User-Agent": "Team4GroupProjectApp" // Nominatim requires a User-Agent
+  });
+
+  if (response.statusCode != 200) return [];
+
+  final data = jsonDecode(response.body) as List;
+
+  // Extract display_name from each result
+  return data.map<String>((item) => item['display_name'] as String).toList();
+}
+
+
 
 class CreateEventView extends StatefulWidget {
   final String title;
@@ -9,6 +34,10 @@ class CreateEventView extends StatefulWidget {
 
   @override
   State<CreateEventView> createState() => _CreateEventViewState();
+
+
+
+  
 }
 
 class _CreateEventViewState extends State<CreateEventView> {
@@ -34,6 +63,8 @@ class _CreateEventViewState extends State<CreateEventView> {
     }
     super.dispose();
   }
+DateTime? _selectedDate; // add this at the top if not already
+
 
   Future<void> _pickDate() async {
     final result = await showDatePicker(
@@ -231,6 +262,24 @@ class _CreateEventViewState extends State<CreateEventView> {
                 onSaved: (v) => _title = v!.trim(),
               ),
               const SizedBox(height: 8),
+              GestureDetector(
+  onTap: _pickDate,
+  child: AbsorbPointer(
+    child: TextFormField(
+      decoration: const InputDecoration(
+        labelText: 'Date',
+        suffixIcon: Icon(Icons.calendar_month),
+      ),
+      controller: TextEditingController(
+        text: _selectedDate == null
+            ? ''
+            : "${_selectedDate!.year}-${_selectedDate!.month.toString().padLeft(2, '0')}-${_selectedDate!.day.toString().padLeft(2, '0')}",
+      ),
+      validator: (v) =>
+          (v == null || v.trim().isEmpty) ? 'Pick a date' : null,
+    ),
+  ),
+),
               Row(
                 children: [
                   Expanded(
@@ -258,10 +307,30 @@ class _CreateEventViewState extends State<CreateEventView> {
                   ),
                 ],
               ),
-              TextFormField(
+              const SizedBox(height: 8),
+              TypeAheadFormField<String>(
+               textFieldConfiguration: TextFieldConfiguration(
                 decoration: const InputDecoration(labelText: 'Location'),
-                onSaved: (v) => _location = v?.trim() ?? '',
-              ),
+      controller: TextEditingController(text: _location),
+    onChanged: (value) => _location = value,
+  ),
+  suggestionsCallback: (pattern) async {
+    return await _fetchAddressSuggestions(pattern);
+  },
+  itemBuilder: (context, suggestion) {
+    return ListTile(title: Text(suggestion));
+  },
+  onSuggestionSelected: (suggestion) {
+    setState(() {
+      _location = suggestion;
+    });
+  },
+  validator: (v) =>
+      (v == null || v.trim().isEmpty) ? 'Enter a location' : null,
+  onSaved: (v) => _location = v!.trim(),
+),
+
+
               const SizedBox(height: 8),
               TextFormField(
                 decoration: const InputDecoration(labelText: 'Description'),
