@@ -77,17 +77,28 @@ class EventModel {
     String Description,
     Timestamp EventTime,
     String EventLocation,
-    List<String> Polls,
+    List<Map<String, dynamic>> Polls, // AI-generated code: Changed from List<String> to support full poll objects
     List<String> Attendees,
   ) async {
     final collectionRef = _firestore.collection('Events');
     final batch = _firestore.batch();
 
     //geo point builder
-    final location = await locationFromAddress(EventLocation);
-    final lon = location[0].longitude;
-    final lat = location[0].latitude;
-    final geoPoint = GeoPoint(lat, lon);
+    // null safety for location geocoding
+    GeoPoint? geoPoint;
+    if (EventLocation.isNotEmpty) {
+      try {
+        final location = await locationFromAddress(EventLocation);
+        if (location.isNotEmpty) {
+          final lon = location[0].longitude;
+          final lat = location[0].latitude;
+          geoPoint = GeoPoint(lat, lon);
+        }
+      } catch (e) {
+        print('Error geocoding location: $e');
+        // Continue without geopoint if geocoding fails
+      }
+    }
 
     // create a new doc reference so we can use the generated id
     final newDoc = collectionRef.doc();
@@ -100,7 +111,7 @@ class EventModel {
       'EventLocation': EventLocation,
       'Polls': Polls,
       'createdAt': FieldValue.serverTimestamp(),
-      'EventGeoPoint': geoPoint,
+      'EventGeoPoint': geoPoint, 
       'attendees': Attendees,
     };
 
