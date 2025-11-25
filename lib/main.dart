@@ -8,6 +8,8 @@ import 'package:team4_group_project/views/settings_view.dart';
 import 'package:team4_group_project/views/user_home_view.dart';
 import 'package:provider/provider.dart';
 import 'package:team4_group_project/providers/app_providers.dart';
+import 'package:team4_group_project/theme.dart';
+import 'package:team4_group_project/util.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -20,12 +22,14 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
+    TextTheme text_theme = create_text_theme(context, "Anaheim", "Vibes");
+
+    MaterialTheme theme = MaterialTheme(text_theme);
+
     return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
-      ),
+      title: 'not flutter demo',
+      theme: theme.dark(),
       routes: {
         '/createEvent': (context) => const CreateEventView(title: 'Create Event'),
         '/settings': (context) => const SettingsView(),
