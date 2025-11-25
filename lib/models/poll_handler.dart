@@ -81,7 +81,16 @@ class PollModel {
   getVotes() {
     return votes;
   }
-  
+  //! AI-generated code: Check if a user has already voted
+  bool hasUserVoted(String userId) {
+    return votes.containsKey(userId);
+  }
+
+  //! AI-generated code: Get the option a user voted for
+  String? getUserVote(String userId) {
+    return votes[userId];
+  }
+
   addVote(String UserId, String Option) async {
     votes[UserId] = Option;
     try {

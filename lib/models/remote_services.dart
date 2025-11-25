@@ -147,4 +147,63 @@ class RemoteServices {
       return false;
     }
   }
+
+  //! AI-generated code: Vote on a poll within an event
+  Future<bool> voteOnPoll(String eventId, String pollId, String userId, String option) async {
+    try {
+      final eventRef = _firestore.collection('Events').doc(eventId);
+      final snapshot = await eventRef.get();
+      if (!snapshot.exists) return false;
+
+      final data = snapshot.data();
+      final polls = List<Map<String, dynamic>>.from(data?['Polls'] ?? []);
+      
+      // Find the poll and update the vote
+      int pollIndex = polls.indexWhere((p) => p['PollId'] == pollId);
+      if (pollIndex == -1) return false;
+
+      final poll = polls[pollIndex];
+      final votes = Map<String, String>.from(poll['votes'] ?? {});
+      
+      // Check if option is valid
+      final options = List<String>.from(poll['Options'] ?? []);
+      if (!options.contains(option)) return false;
+
+      // Update vote (overwrite if user already voted)
+      votes[userId] = option;
+      polls[pollIndex]['votes'] = votes;
+
+      await eventRef.update({'Polls': polls});
+      return true;
+    } catch (e) {
+      print('Error voting on poll: $e');
+      return false;
+    }
+  }
+
+  //! AI-generated code: Remove a user's vote from a poll
+  Future<bool> removeVoteFromPoll(String eventId, String pollId, String userId) async {
+    try {
+      final eventRef = _firestore.collection('Events').doc(eventId);
+      final snapshot = await eventRef.get();
+      if (!snapshot.exists) return false;
+
+      final data = snapshot.data();
+      final polls = List<Map<String, dynamic>>.from(data?['Polls'] ?? []);
+      
+      int pollIndex = polls.indexWhere((p) => p['PollId'] == pollId);
+      if (pollIndex == -1) return false;
+
+      final poll = polls[pollIndex];
+      final votes = Map<String, String>.from(poll['votes'] ?? {});
+      votes.remove(userId);
+      polls[pollIndex]['votes'] = votes;
+
+      await eventRef.update({'Polls': polls});
+      return true;
+    } catch (e) {
+      print('Error removing vote: $e');
+      return false;
+    }
+  }
 }
