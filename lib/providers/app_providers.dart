@@ -6,6 +6,7 @@ import 'package:team4_group_project/viewmodels/settings_viewmodel.dart';
 import 'package:team4_group_project/viewmodels/calendar_viewmodel.dart';
 import 'package:team4_group_project/viewmodels/create_event_viewmodel.dart';
 import 'package:team4_group_project/viewmodels/user_home_viewmodel.dart';
+import 'package:team4_group_project/theme_provider.dart';
 
 /// Central place to declare app-level providers.
 /// Mirrors the sample project's `providers/` pattern.
@@ -19,4 +20,7 @@ final appProviders = [
     create: (_) => CreateEventViewModel(),
   ),
   ChangeNotifierProvider<UserHomeViewModel>(create: (_) => UserHomeViewModel()),
+
+  
+  ChangeNotifierProvider<ThemeProvider>(create: (_) => ThemeProvider()),
 ];

@@ -46,14 +46,7 @@ class _HomeViewState extends State<HomeView> {
             tooltip: 'Sign Out',
           ),
 
-          Switch(
-            value: is_light_mode,
-            onChanged: (value) {
-              setState(() {
-                is_light_mode = value;
-              });
-            },
-          ),
+          ChangeThemeButtonWidget(),
         ],
       ),
       body: Column(

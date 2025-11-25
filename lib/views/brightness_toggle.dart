@@ -1,19 +1,24 @@
 import 'package:flutter/material.dart';
+import 'package:team4_group_project/theme_provider.dart';
+import 'package:provider/provider.dart';
 
-class BrightnessToggle extends StatelessWidget {
-  const BrightnessToggle({super.key});
 
+class ChangeThemeButtonWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    return IconButton(
-      icon: Theme.of(context).brightness == Brightness.light
-          ? const Icon(Icons.brightness_3)
-          : const Icon(Icons.brightness_7),
-      onPressed: () {
-        final newBrightness =
-            isDark ? Brightness.light : Brightness.dark;  
+    //----First we want to get the theme provider----
+    final themeProvider = Provider.of<ThemeProvider>(context);
+
+    return Switch.adaptive(
+      //---isDarkMode to return if its dark or not--true or false--
+      value: themeProvider.isDarkMode,
+      onChanged: (value) {
+        final provider = Provider.of<ThemeProvider>(context, listen: false);
+        provider.toggleTheme(value);
       },
+      activeColor: themeProvider.isDarkMode ? Colors.purple : Colors.green,
+
     );
+
   }
 }
