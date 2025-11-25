@@ -297,26 +297,27 @@ class _CreateEventViewState extends State<CreateEventView> {
                 ],
               ),
               const SizedBox(height: 8),
-              TypeAheadFormField<String>(
-                textFieldConfiguration: TextFieldConfiguration(
-                  decoration: const InputDecoration(labelText: 'Location'),
-                  controller: TextEditingController(text: _location),
-                  onChanged: (value) => _location = value,
-                ),
+              TypeAheadField<String>(
+                controller: TextEditingController(text: _location),
+                builder: (context, controller, focusNode) {
+                  return TextField(
+                    controller: controller,
+                    focusNode: focusNode,
+                    decoration: const InputDecoration(labelText: 'Location'),
+                    onChanged: (value) => _location = value,
+                  );
+                },
                 suggestionsCallback: (pattern) async {
                   return await _fetchAddressSuggestions(pattern);
                 },
                 itemBuilder: (context, suggestion) {
                   return ListTile(title: Text(suggestion));
                 },
-                onSuggestionSelected: (suggestion) {
+                onSelected: (suggestion) {
                   setState(() {
                     _location = suggestion;
                   });
                 },
-                validator: (v) =>
-                    (v == null || v.trim().isEmpty) ? 'Enter a location' : null,
-                onSaved: (v) => _location = v!.trim(),
               ),
 
               const SizedBox(height: 8),
