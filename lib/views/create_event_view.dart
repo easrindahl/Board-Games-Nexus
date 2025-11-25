@@ -152,10 +152,15 @@ class _CreateEventViewState extends State<CreateEventView> {
               onPressed: () {
                 _pollNameController.clear();
                 _optionControllers.forEach((c) => c.clear());
-                while (_optionControllers.length > 2) {
-                  _optionControllers.removeLast().dispose();
-                }
+                // Do not dispose controllers before the dialog is removed from the tree.
+                // Popping first prevents disposing a controller that a TextField still depends on.
                 Navigator.of(context).pop();
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  while (_optionControllers.length > 2) {
+                    final removed = _optionControllers.removeLast();
+                    removed.dispose();
+                  }
+                });
               },
               child: const Text('Cancel'),
             ),
@@ -180,10 +185,13 @@ class _CreateEventViewState extends State<CreateEventView> {
                   });
                   _pollNameController.clear();
                   _optionControllers.forEach((c) => c.clear());
-                  while (_optionControllers.length > 2) {
-                    _optionControllers.removeLast().dispose();
-                  }
                   Navigator.of(context).pop();
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                    while (_optionControllers.length > 2) {
+                      final removed = _optionControllers.removeLast();
+                      removed.dispose();
+                    }
+                  });
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
