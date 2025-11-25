@@ -40,14 +40,14 @@ class _CreateEventPageState extends State<CreateEventPage> {
                   .copyWith(hour: _time!.hour, minute: _time!.minute),
             )
           : Timestamp.now();
+          final eventDate = DateTime.parse(_date); 
 
       await EventModel.CreateEvent(
         _title,
-        _date,
-        _description,
-        timestamp,
-        _location,
-        [],
+       eventDate,
+  _description,
+        timestamp.toDate().toIso8601String(),
+        [{"address": _location}],
         [],
       );
       if (mounted) {
