@@ -2,7 +2,6 @@
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'event_handler.dart';
 
 class UserModel {
   String id;
@@ -12,11 +11,15 @@ class UserModel {
   String bio;
   String photoUrl;
   String phone;
+  String address;
+
+  GeoPoint? UserGeoPoint;
+
   Timestamp? createdAt;
   //I LOVE LISTS YAYYYYY (shouts out python lists)
   List<String>? tools;
   List<String>? games;
-  List<EventModel>? events;
+  List<String>? events; // Event IDs, not EventModel objects
 
   UserModel({
     required this.id,
@@ -25,6 +28,8 @@ class UserModel {
     this.bio = '',
     this.photoUrl = '',
     this.phone = '',
+    this.address = '',
+    this.UserGeoPoint,
     this.tools,
     this.games,
     this.events,
@@ -42,7 +47,10 @@ class UserModel {
       phone: data['phone'] ?? '',
       tools: List<String>.from(data['tools'] ?? []),
       games: List<String>.from(data['games'] ?? []),
-      //events parsing to be added later
+      // Events field contains event IDs (strings), not EventModel objects
+      events: (data['events'] as List<dynamic>?)?.map((e) => e.toString()).toList().cast<String>(),
+      address: data['address'] ?? '',
+      UserGeoPoint: data['UserGeoPoint'],
       createdAt: data['createdAt'] as Timestamp?,
     );
   }
@@ -56,7 +64,9 @@ class UserModel {
       'phone': phone,
       'tools': tools,
       'games': games,
-      //events to be added later
+      'address': address,
+      'UserGeoPoint': UserGeoPoint,
+      'events': events,
     };
 
     if (createdAt != null) {
@@ -93,8 +103,6 @@ class UserModel {
     games!.add(newGame);
   }
 
-
-
   // Accessors
   String getName() {
     return name;
@@ -125,7 +133,28 @@ class UserModel {
     return games;
   }
 
+  List<String>? getEvents() {
+    return events;
+  }
+
   String getId() {
     return id;
+  }
+
+  void deleteTool(String tool) {
+    tools?.remove(tool);
+  }
+
+  void deleteGame(String game) {
+    games?.remove(game);
+  }
+
+  void addEvent(String eventId) {
+    events ??= [];
+    events!.add(eventId);
+  }
+
+  void removeEvent(String eventId) {
+    events?.remove(eventId);
   }
 }

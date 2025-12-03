@@ -1,85 +1,53 @@
 import 'package:flutter/material.dart';
 import 'package:table_calendar/table_calendar.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:location/location.dart';
 
-/// CalendarView allows players to view a calendar with events fetched from Firestore.
-/// When a user selects a day, it shows all events happening on that date.
+//? location package previously used for geolocation in the calendar view.
+//? Currently unused because event fetching is performed in the ViewModel; keep the import
+//? commented for future use or remove if not needed.
+// import 'package:location/location.dart';
+
+import 'package:provider/provider.dart';
+import 'package:team4_group_project/viewmodels/calendar_viewmodel.dart';
+import 'package:team4_group_project/views/event_view.dart';
+
+// CalendarView allows players to view a calendar with events fetched from Firestore.
+// When a user selects a day, it shows all events happening on that date
 class CalendarView extends StatefulWidget {
   final String title;
   const CalendarView({super.key, required this.title});
-
 
   @override
   State<CalendarView> createState() => _CalendarViewState();
 }
 
 class _CalendarViewState extends State<CalendarView> {
-  DateTime today = DateTime.now();
-  DateTime focusedDay = DateTime.now();
-
-  List<Map<String, dynamic>> eventsForSelectedDay = [];
-
-  bool isLoadingEvents = false;
+  bool _hasLoaded = false;
+  bool _calendarExpanded = true;
 
   @override
   void initState() {
     super.initState();
-    loadEventsForDay(today);
+    // moved to didChangeDependencies to use Provider
   }
 
   void _onDaySelected(DateTime selectedDay, DateTime newFocusedDay) {
-    setState(() {
-      today = selectedDay;
-      focusedDay = newFocusedDay;
-    });
-    loadEventsForDay(selectedDay);
+    final vm = context.read<CalendarViewModel>();
+    vm.setSelectedDay(selectedDay);
+    vm.loadEventsForDay(selectedDay);
   }
 
-  Future<void> loadEventsForDay(DateTime day) async {
-    setState(() {
-      isLoadingEvents = true;
-      eventsForSelectedDay = []; // clear previous data
-    });
-
-    try {
-      final String dateString = day.toIso8601String().split('T')[0];
-
-      final QuerySnapshot snapshot = await FirebaseFirestore.instance
-          .collection('Events')
-          .where('EventDate', isEqualTo: dateString)
-          .get();
-
-      final List<Map<String, dynamic>> loaded = snapshot.docs.map((doc) {
-        final data = doc.data() as Map<String, dynamic>;
-        data['__docID'] = doc.id; // keep doc ID if needed later
-        return data;
-      }).toList();
-
-      setState(() {
-        eventsForSelectedDay = loaded;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_hasLoaded) {
+      final vm = context.read<CalendarViewModel>();
+      // Schedule the load after the first frame to avoid calling
+      // notifyListeners() during the build phase (which causes errors).
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        vm.loadEventsForDay(vm.today);
       });
-    } catch (e) {
-      debugPrint('Error loading events: $e');
-      setState(() {
-        eventsForSelectedDay = [];
-      });
-    } finally {
-      setState(() {
-        isLoadingEvents = false;
-      });
+      _hasLoaded = true;
     }
-  }
-
-  // convert a DateTime into a readable 12-hour time
-  String formatTime12Hour(DateTime dt) {
-    final int hour = dt.hour;
-    final int minute = dt.minute;
-    final String minuteStr = minute.toString().padLeft(2, '0');
-    final bool isPm = hour >= 12;
-    final int hour12 = hour % 12 == 0 ? 12 : hour % 12;
-    final String ampm = isPm ? 'PM' : 'AM';
-    return '$hour12:$minuteStr $ampm';
   }
 
   @override
@@ -95,59 +63,100 @@ class _CalendarViewState extends State<CalendarView> {
       padding: const EdgeInsets.all(20.0),
       child: Column(
         children: [
-          Text(
-            "Selected Day: ${today.toString().split(' ')[0]}",
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Consumer<CalendarViewModel>(
+            builder: (context, vm, _) {
+              return Text(
+                "Selected Day: ${vm.today.toString().split(' ')[0]}",
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              );
+            },
           ),
           const SizedBox(height: 10),
-          TableCalendar(
-            locale: 'en_US',
-            headerStyle: const HeaderStyle(
-              formatButtonVisible: false,
-              titleCentered: true,
-            ),
-            availableGestures: AvailableGestures.all,
-            selectedDayPredicate: (day) => isSameDay(day, today),
-            focusedDay: focusedDay,
-            firstDay: DateTime.utc(2015, 10, 22),
-            lastDay: DateTime.utc(2030, 10, 22),
-            onDaySelected: _onDaySelected,
-          ),
-
-          const SizedBox(height: 30),
-          if (isLoadingEvents)
-            const CircularProgressIndicator()
-          else if (eventsForSelectedDay.isEmpty)
-            const Text("No events for this day.")
-          else
-            Expanded(
-              child: ListView.builder(
-                itemCount: eventsForSelectedDay.length,
-                itemBuilder: (context, index) {
-                  final event = eventsForSelectedDay[index];
-                  final eventTime = event['EventTime'];
-                  String timeStr = '';
-                  if (eventTime is Timestamp) {
-                    final dateTime = eventTime.toDate();
-                    timeStr = formatTime12Hour(dateTime);
-                  }
-
-                  return Card(
-                    margin: const EdgeInsets.symmetric(vertical: 8),
-                    elevation: 3,
-                    child: ListTile(
-                      title: Text(event['Title'] ?? 'Untitled Event'),
-                      subtitle: Text(
-                        '${event['Description'] ?? ''}\n'
-                        '${event['EventLocation'] ?? ''}\n'
-                        '$timeStr',
-                      ),
-                      isThreeLine: true,
-                    ),
-                  );
+                    // Calendar Toggle Header
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.calendar_today),
+              title: const Text('Calendar', style: TextStyle(fontWeight: FontWeight.bold)),
+              trailing: IconButton(
+                icon: Icon(_calendarExpanded ? Icons.expand_less : Icons.expand_more),
+                onPressed: () {
+                  setState(() {
+                    _calendarExpanded = !_calendarExpanded;
+                  });
                 },
               ),
+              onTap: () {
+                setState(() {
+                  _calendarExpanded = !_calendarExpanded;
+                });
+              },
             ),
+          ),
+          
+          // Collapsible Calendar
+          if (_calendarExpanded) ...[
+            const SizedBox(height: 10),
+            Consumer<CalendarViewModel>(
+              builder: (context, vm, _) {
+                return TableCalendar(
+                  locale: 'en_US',
+                  headerStyle: const HeaderStyle(
+                    formatButtonVisible: false,
+                    titleCentered: true,
+                  ),
+                  availableGestures: AvailableGestures.all,
+                  selectedDayPredicate: (day) => isSameDay(day, vm.today),
+                  focusedDay: vm.focusedDay,
+                  firstDay: DateTime.utc(2015, 10, 22),
+                  lastDay: DateTime.utc(2030, 10, 22),
+                  onDaySelected: _onDaySelected,
+                );
+              },
+            ),
+            const SizedBox(height: 20),
+          ] else ...[
+            const SizedBox(height: 20),
+          ],
+          Consumer<CalendarViewModel>(
+            builder: (context, vm, _) {
+              if (vm.isLoadingEvents) return const CircularProgressIndicator();
+              if (vm.eventsForSelectedDay.isEmpty)
+                return const Text("No events for this day.");
+              return Expanded(
+                child: ListView.builder(
+                  itemCount: vm.eventsForSelectedDay.length,
+                  itemBuilder: (context, index) {
+                    final event = vm.eventsForSelectedDay[index];
+                    final timeStr = event['timeStr'] ?? '';
+
+                    return Card(
+                      margin: const EdgeInsets.symmetric(vertical: 8),
+                      elevation: 3,
+                      child: ListTile(
+                        title: Text(event['Title'] ?? 'Untitled Event'),
+                        subtitle: Text(
+                          '${event['Description'] ?? ''}\n'
+                          '${event['EventLocation'] ?? ''}\n'
+                          '$timeStr',
+                        ),
+                        isThreeLine: true,
+                        onTap: () {
+                          // Show the event detail dialog when tapped.
+                          showDialog<void>(
+                            context: context,
+                            builder: (ctx) => EventViewDialog(event: event),
+                          );
+                        },
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+          ),
         ],
       ),
     );
