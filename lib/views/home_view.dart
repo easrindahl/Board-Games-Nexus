@@ -152,6 +152,7 @@ class _HomeViewState extends State<HomeView> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        key: const ValueKey('create_event'),
         onPressed: () {
           Navigator.pushNamed(context, '/createEvent');
         },
