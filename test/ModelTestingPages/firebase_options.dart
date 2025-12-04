@@ -64,7 +64,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '293168584491',
     projectId: 'finalproject-38566',
     storageBucket: 'finalproject-38566.firebasestorage.app',
-    iosBundleId: 'com.example.team4GroupProject',
+    iosBundleId: 'edu.umn.d.cs3541.team4.team4GroupProject',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(
@@ -73,7 +73,7 @@ class DefaultFirebaseOptions {
     messagingSenderId: '293168584491',
     projectId: 'finalproject-38566',
     storageBucket: 'finalproject-38566.firebasestorage.app',
-    iosBundleId: 'com.example.team4GroupProject',
+    iosBundleId: 'edu.umn.d.cs3541.team4.team4GroupProject',
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
