@@ -48,7 +48,10 @@ class UserModel {
       tools: List<String>.from(data['tools'] ?? []),
       games: List<String>.from(data['games'] ?? []),
       // Events field contains event IDs (strings), not EventModel objects
-      events: (data['events'] as List<dynamic>?)?.map((e) => e.toString()).toList().cast<String>(),
+      events: (data['events'] as List<dynamic>?)
+          ?.map((e) => e.toString())
+          .toList()
+          .cast<String>(),
       address: data['address'] ?? '',
       UserGeoPoint: data['UserGeoPoint'],
       createdAt: data['createdAt'] as Timestamp?,
