@@ -17,9 +17,13 @@ class _AccountViewState extends State<AccountView> {
     super.didChangeDependencies();
     // Trigger a one-time load of the user page when the widget is inserted into the tree.
     if (!_hasLoaded) {
-      final vm = context.read<AccountViewModel>();
-      vm.getUserPage('');
       _hasLoaded = true;
+      // Schedule the async call after the current frame to avoid calling setState during build
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          context.read<AccountViewModel>().getUserPage('');
+        }
+      });
     }
   }
 
