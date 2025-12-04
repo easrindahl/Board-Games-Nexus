@@ -1,16 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-<<<<<<< HEAD
 import 'package:how_to/main.dart';
-import 'package:integration_test/integration_test.dart';
-
-void main() {
-  
-}
-import 'package:flutter/material.dart';
-import 'package:flutter_test/flutter_test.dart';
-=======
->>>>>>> origin/dev
 import 'package:team4_group_project/main.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:firebase_core/firebase_core.dart';
