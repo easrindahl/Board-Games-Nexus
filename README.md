@@ -1,6 +1,7 @@
 # Team 4 Group Project
 
 An event creator, organizer, and finder for any kind of event you can think of!
+
 I worked with a team of 4 others for this project. 
 
 ## Getting Started
